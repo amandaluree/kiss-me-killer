@@ -325,3 +325,13 @@ h1 span { color: var(--blood2); font-style: italic; }
 .room-view h2 .ico.lg { width: 34px; height: 34px; margin-right: 8px; vertical-align: -6px; }
 .ico.xl { width: 60px; height: 60px; border-radius: 12px; margin: 0; }
 .mr-name .ico { width: 20px; height: 20px; vertical-align: -4px; margin-right: 5px; }
+
+/* bigger painted icons */
+.ico { width: 40px; height: 40px; border-radius: 9px; vertical-align: middle; margin-right: 12px; }
+.nb .ico { width: 40px; height: 40px; }
+.mr-name .ico { width: 30px; height: 30px; border-radius: 7px; vertical-align: middle; margin-right: 6px; }
+.map-room .mr-name { display: flex; align-items: center; }
+.room-view h2 .ico.lg { width: 52px; height: 52px; border-radius: 12px; margin-right: 10px; vertical-align: middle; }
+.ico.lg { width: 56px; height: 56px; border-radius: 12px; }
+.slot { min-height: 74px; }
+.ico.xl { width: 84px; height: 84px; border-radius: 16px; }
