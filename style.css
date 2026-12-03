@@ -440,3 +440,28 @@ img.ui { display: inline-block; width: 1.25em; height: 1.25em; vertical-align: -
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
+
+/* readability pass: larger text across buttons, clues and captions */
+.page p, .howto { font-size: 17px; }
+.small { font-size: 15px; }
+.btn { font-size: 18px; }
+.btn small, .btn.flirt-open small { font-size: 14px; }
+.btn.answer { font-size: 17px; }
+.line { font-size: 18px; line-height: 1.6; }
+.bio { font-size: 16px; }
+.clue { font-size: 16px; }
+.clue small, .warn-beat small, .afterglow small, .book-note small, .cast-info small:first-child { font-size: 13px; }
+.nb { font-size: 17px; }
+.nb small { font-size: 14px; }
+.here-card small { font-size: 14px; }
+.here-card .affection b { font-size: 14px; }
+.chip, .seg button { font-size: 15px; }
+.choice { font-size: 18px; }
+.gain { font-size: 15px; }
+.space-card b { font-size: 18px; }
+.space-card small { font-size: 14px; }
+.flirt-pick b { font-size: 19px; }
+.flirt-pick small { font-size: 15px; }
+.slot small { font-size: 15px; }
+.death-chapter p { font-size: 18px; }
+.book-note { font-size: 15px; }
