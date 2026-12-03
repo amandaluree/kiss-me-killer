@@ -217,7 +217,9 @@ h1 span { color: var(--blood2); font-style: italic; }
 .spaces { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .space-card { text-align: left; border-radius: 14px; border: 1px solid #b48cff33; background: linear-gradient(160deg, #1a1030, #0b0a18); color: var(--ink);
   padding: 12px; display: flex; flex-direction: column; gap: 4px; min-height: 112px; }
+.space-card { background-color: #1a1030; background-size: cover; background-position: center; justify-content: flex-end; min-height: 170px; }
 .space-card .sp-icon { font-size: 24px; }
+.space-hero { display: block; width: calc(100% + 36px); height: 220px; margin: -14px -18px 4px; object-fit: cover; object-position: center 40%; -webkit-mask-image: linear-gradient(#000 55%, transparent); mask-image: linear-gradient(#000 55%, transparent); }
 .space-card b { font-family: var(--display); font-weight: 400; font-size: 16px; }
 .space-card small { color: var(--muted); font-size: 12px; line-height: 1.35; }
 .tryst-scene { background: radial-gradient(ellipse at top, color-mix(in srgb, var(--c) 18%, transparent), transparent 60%); }

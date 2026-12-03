@@ -265,7 +265,7 @@
         paras = fav ? [T(t.scene, id)] : [T(t.elsewhere, id).replace('{space}', sp.name.replace(/^The /, '').toLowerCase()), fill(sp.scene, id)];
       }
       const cl = pillowTalk(id, isKiller); addClue(cl);
-      S.line = `<p class="kicker">${sp.icon} ${sp.name}</p><h2>${title}</h2>`
+      S.line = `<img class="space-hero" src="art/spaces/${sp.id}.jpg" alt="" onerror="this.remove()"><p class="kicker">${sp.icon} ${sp.name}</p><h2>${title}</h2>`
         + paras.map(p => `<p>${p}</p>`).join('')
         + '<div class="fade-black"><span>❦</span></div>'
         + `<div class="afterglow"><small>Afterwards</small>${T(isKiller ? t.afterKiller : t.after, id)}<div class="line">${cl.text}</div></div>`;
@@ -478,7 +478,7 @@
       h = hud() + `<section class="page tryst-view" style="--c:${s.color}">
         <div class="tryst-head">${portrait(id, 'sm')}<div class="line romance">${T(t.invite, id)}</div></div>
         <h3>Where will you go?</h3>
-        <div class="spaces">${K.SPACES.map(sp => `<button class="space-card" data-act="trystGo" data-space="${sp.id}">
+        <div class="spaces">${K.SPACES.map(sp => `<button class="space-card" data-act="trystGo" data-space="${sp.id}" style="background-image:linear-gradient(rgba(11,5,6,.35),rgba(11,5,6,.92) 70%),url(art/spaces/${sp.id}.jpg)">
           <span class="sp-icon">${sp.icon}</span><b>${sp.name}</b><small>${sp.desc}</small></button>`).join('')}</div>
         <button class="btn ghost" data-act="back">← Not yet</button>
       </section>`;

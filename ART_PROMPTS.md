@@ -18,6 +18,7 @@ Save whatever ChatGPT gives you (PNG is fine). To shrink new art for the app, ru
 |---|---|---|
 | Portraits (18) ✅ done | Tall 2:3 (1024 × 1536) | PNG is fine; it gets converted to JPG in `art/suspects/` |
 | Rooms (6) and title (1) | Tall 2:3 (1024 × 1536) is fine; the game crops it | JPG in `art/rooms/`, `art/title.jpg` |
+| Intimacy spaces (6) | Tall 2:3 (1024 × 1536) | JPG in `art/spaces/` |
 | App icon (1) | Square (1024 × 1024) | PNG at `resources/icon.png` |
 
 ---
@@ -121,6 +122,28 @@ Use one new chat for all six so they match.
 
 **`tower.jpg`**
 > Same style: inside a stone bell tower with a huge bronze bell.
+
+## Intimacy spaces
+
+These show where you slip away with a suspect. Each shows the room just after two people left it: empty, romantic, a little messy. No people, so one image works for every suspect and pairing. Use the same chat as the rooms so the style matches, or start the first one with the ballroom prompt's style words.
+
+**`closet.jpg`**
+> Same style: inside a dark hall closet, fur coats and cloaks fallen from their hangers, a masquerade mask dropped among them, a sliver of candlelight under the door. No people.
+
+**`bedroom.jpg`**
+> Same style: a gothic bedroom, canopy bed with velvet curtains half drawn, rumpled sheets, two goblets by a dying fire. No people.
+
+**`balcony.jpg`**
+> Same style: a stone balcony high above a garden under a huge blood-red moon, a single black feather and a silk ribbon on the rail. No people.
+
+**`cellar.jpg`**
+> Same style: a vaulted wine cellar, dusty bottle racks, one guttered candle, a coat thrown over a barrel. No people.
+
+**`glasshouse.jpg`**
+> Same style: a Victorian glasshouse at night, fogged glass, night-blooming jasmine and moonflowers, a flower crown left on a potting bench. No people.
+
+**`carriage.jpg`**
+> Same style: a carriage house at night, an old black coach with its door open and a lantern glowing inside, straw on the floor, a leather jacket on a motorcycle. No people.
 
 ## Title screen
 
