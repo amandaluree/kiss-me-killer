@@ -126,36 +126,38 @@ Use one new chat for all six so they match.
 
 ## Your look (the player)
 
-Nine head-and-shoulders portraits the player chooses from, three for each gender. Any player can pick any of them. They're square and close up, so they read well as small icons too. Use one new chat for all nine, starting with the first prompt.
+Nine head-and-shoulders portraits the player chooses from, three for each gender. Any player can pick any of them. They're square and close up, so they read well as small icons too.
+
+The player's colour is **detective blue** (`#5a9cff`): no suspect uses it, so you always stand out on the map. Every option gets the same blue background and a blue detail, like the suspects' coloured icons. Use one new chat for all nine, starting with the first prompt. If ChatGPT drifts to navy or teal, reply: **"Brighter blue background, like a police light at night."**
 
 **`f1.png`**
-> Flirty dark fantasy romance portrait, head and shoulders, of a femme woman with deep brown skin and long braids, gold hoop earrings, a red lace masquerade mask pushed up into her hair, knowing smile. Woodcut style, cream linework on black, blood-red accents. Fully clothed. Square image, no text.
+> Flirty dark fantasy romance portrait, head and shoulders, of a femme woman detective with deep brown skin and long braids, gold hoop earrings, a blue lace masquerade mask pushed up into her hair, knowing smile. Bold flat illustration, black ink linework, solid bright detective-blue background (#5a9cff), blue accents. Fully clothed. Square image, no text.
 
 **`f2.png`**
-> Same style: a butch woman with pale freckled skin and a short undercut, leather vest over a white shirt, silver chain, one eyebrow raised.
+> Same style and blue background: a butch woman with pale freckled skin and a short undercut, leather vest over a blue shirt, silver chain, one eyebrow raised.
 
 **`f3.png`**
-> Same style: a plus-size East Asian woman with a sleek black bob, off-shoulder velvet gown, black lace mask, confident red-lipped smile.
+> Same style and blue background: a plus-size East Asian woman with a sleek black bob, off-shoulder midnight-blue velvet gown, black lace mask, confident red-lipped smile.
 
 **`m1.png`**
-> Same style: a big bearded Black man, broad and soft, a bear, in a tweed waistcoat with rolled sleeves, warm grin.
+> Same style and blue background: a big bearded Black man, broad and soft, a bear, in a blue tweed waistcoat with rolled sleeves, warm grin.
 
 **`m2.png`**
-> Same style: a slender Latino man, a pretty boy, with dark curls and smudged eyeliner, silk shirt open at the collar, playful smirk. He is an adult.
+> Same style and blue background: a slender Latino man, a pretty boy, with dark curls and smudged eyeliner, blue silk shirt open at the collar, playful smirk. He is an adult.
 
 **`m3.png`**
-> Same style: a white man in his fifties, a silver fox, with a short grey beard and a scar through one eyebrow, high-collared military coat, slow smile.
+> Same style and blue background: a white man in his fifties, a silver fox, with a short grey beard and a scar through one eyebrow, high-collared blue military coat, slow smile.
 
 **`nb1.png`**
-> Same style: an androgynous South Asian person with shaved sides and dark lipstick, sharp high-collared coat, cool stare.
+> Same style and blue background: an androgynous South Asian person with shaved sides and dark lipstick, sharp high-collared blue coat, cool stare.
 
 **`nb2.png`**
-> Same style: a soft, round-faced non-binary person with brown skin and shoulder-length waves, embroidered jacket, gentle shy smile.
+> Same style and blue background: a soft, round-faced non-binary person with brown skin and shoulder-length waves, blue embroidered jacket, gentle shy smile.
 
 **`nb3.png`**
-> Same style: a tall, pale non-binary person with a shaved head and a septum ring, black tailored suit, half-smile.
+> Same style and blue background: a tall, pale non-binary person with a shaved head and a septum ring, black tailored suit with a blue tie, half-smile.
 
-To add them: `powershell -ExecutionPolicy Bypass -File scriptscompress-art.ps1 -From <folder of PNGs> -To artplayer -MaxWidth 640`
+To add them: `powershell -ExecutionPolicy Bypass -File scripts\compress-art.ps1 -From <folder of PNGs> -To art\player -MaxWidth 640`
 
 ## Intimacy spaces
 
