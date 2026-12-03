@@ -422,7 +422,7 @@
       save(); render();
     },
     trystDone() { S.screen = S.candles > 0 ? 'suspect' : 'dawn'; S.line = null; save(); render(); },
-    notebook() { S.screen = 'notebook'; save(); render(); },
+    notebook() { S.screen = 'notebook'; render(); save(); }, // render marks the clues as seen
     mark(el) {
       const key = el.dataset.key, cycle = [undefined, 'x', 'q', 'star'];
       S.marks[key] = cycle[(cycle.indexOf(S.marks[key]) + 1) % cycle.length];
@@ -459,6 +459,9 @@
   /* ---------- screens ---------- */
   let menuScreen = 'title', bookKey = null;
 
+  /* clues found since you last opened your notes: shown as a bubble on the Notes button */
+  const unseen = () => Math.max(0, S.clues.length - (S.notesSeen || 0));
+
   function hud() {
     const pct = S.candles / K.CANDLES;
     return `<header class="hud">
@@ -466,7 +469,7 @@
         <i class="bar"><i style="width:${pct * 100}%"></i></i></div>
       <nav>
         ${S.candles > 0 ? `<button data-act="map" class="${S.screen === 'manor' ? 'on' : ''}">🏰<span>Manor</span></button>` : ''}
-        <button data-act="notebook" class="${S.screen === 'notebook' ? 'on' : ''}">📓<span>Notes</span></button>
+        <button data-act="notebook" class="${S.screen === 'notebook' ? 'on' : ''}"${unseen() ? ` aria-label="Notes, ${unseen()} new"` : ''}>📓<span>Notes</span>${unseen() && S.screen !== 'notebook' ? `<em class="badge" aria-hidden="true">${unseen()}</em>` : ''}</button>
         <button data-act="accuse" class="accent ${S.screen === 'accuse' ? 'on' : ''}">⚖️<span>Accuse</span></button>
       </nav>
     </header>`;
@@ -613,6 +616,7 @@
       h = hud() + `<section class="page">
         <h2>Hollowheart Manor</h2>
         <p class="muted">Tap a room to go there. Guests wander as the candles burn.</p>
+        <button class="notes-tip${unseen() ? ' has-new' : ''}" data-act="notebook">📓<span><b>${unseen() ? `${unseen()} new ${unseen() === 1 ? 'clue' : 'clues'} in your Notes` : 'Your Notes'}</b><small>Every clue you find is written there, with what's been ruled out. A red bubble on Notes means something new.</small></span></button>
         <div class="floorplan">
           <div class="hall${S.here ? '' : ' you'}" style="background-image:linear-gradient(rgba(11,5,6,.45),rgba(11,5,6,.7)),url(art/rooms/hall.jpg)"><span>Grand Hall</span>${S.here ? '' : `<span class="tokens">${youToken()}</span>`}</div>
           ${K.ROOMS.map(r => {
@@ -697,18 +701,34 @@
         const list = kind === 'suspect' ? K.SUSPECTS : kind === 'weapon' ? K.WEAPONS : K.ROOMS;
         return list.every(x => itemStatus(kind, x.id).st !== 'open');
       });
+      const fresh = S.clues.slice(S.notesSeen || 0).reverse(), firstLook = !S.notesHelp;
+      const clueCard = (c, isNew) => {
+        const src = c.evidence ? ico('room', byId(K.ROOMS, c.src.slice(5)), 'tiny') + byId(K.ROOMS, c.src.slice(5)).name : miniFace(c.src.slice(4), 'tiny') + who(c.src.slice(4)).short;
+        return `<div class="clue ${c.evidence ? 'ev' : 'ts'}"><small>${src}${c.evidence ? ' · evidence' : ' · testimony'}${isNew ? '<b class="new-tag">New</b>' : ''}</small>${c.text}</div>`;
+      };
       h = hud() + `<section class="page notebook">
         <h2>Detective's notebook</h2>
-        <p class="muted">Tap an entry to mark it ✗ / ? / ★. <span class="key"><i class="cleared">evidence</i> <i class="claimed">testimony</i></span></p>
+        ${fresh.length ? `<div class="fresh"><h3>New since you last looked</h3><div class="clues">${fresh.map(c => clueCard(c, true)).join('')}</div></div>` : ''}
+        <details class="notes-help"${firstLook ? ' open' : ''}>
+          <summary>How your notes work</summary>
+          <ul>
+            <li><b>The goal.</b> One suspect, one weapon, and one room are guilty. Rule out everything else, and what's left is your answer.</li>
+            <li><span class="key"><i class="cleared">Green line</i></span> <b>Evidence</b>, found by searching a room. Evidence never lies, so that one is ruled out for certain.</li>
+            <li><span class="key"><i class="claimed">Dashed amber line</i></span> <b>Testimony</b>, something a suspect told you. Innocents tell the truth, but the killer lies, so you'll see whose word it was.</li>
+            <li><b>No line</b> means it hasn't been ruled out yet. The truth is somewhere in there.</li>
+            <li><b>Your own marks.</b> Tap any entry to mark it ✗ ruled out, ? suspicious, or ★ my pick. They're only for you.</li>
+            <li><b>Catch the liar.</b> If every weapon or every room ends up ruled out, someone lied. Whoever vouched for the real one is your killer.</li>
+            <li><b>Clues</b> are listed at the bottom, newest first. When you find something new, the Notes button shows a bubble.</li>
+          </ul>
+        </details>`;
+      S.notesSeen = S.clues.length; S.notesHelp = true;
+      h += `
         ${contradictions.length ? `<div class="line warn">⚠️ Every ${contradictions.join(' and every ')} has been cleared. That's impossible. Someone lied to you, and whoever vouched for the real one is your killer.</div>` : ''}
         ${section('Suspects', 'suspect', K.SUSPECTS, x => `${miniFace(x.id)}${who(x.id).name}`)}
         ${section('Weapons', 'weapon', K.WEAPONS, x => `${ico('weapon', x)}${x.name}`)}
         ${section('Rooms', 'room', K.ROOMS, x => `${ico('room', x)}${x.name}`)}
         <h3>Clues (${S.clues.length})</h3>
-        <div class="clues">${S.clues.length ? S.clues.slice().reverse().map(c => {
-          const src = c.evidence ? ico('room', byId(K.ROOMS, c.src.slice(5)), 'tiny') + byId(K.ROOMS, c.src.slice(5)).name : miniFace(c.src.slice(4), 'tiny') + who(c.src.slice(4)).short;
-          return `<div class="clue ${c.evidence ? 'ev' : 'ts'}"><small>${src}</small>${c.text}</div>`;
-        }).join('') : '<p class="muted">Nothing yet. Search a room or question a guest.</p>'}</div>
+        <div class="clues">${S.clues.length ? S.clues.slice().reverse().map(c => clueCard(c, fresh.includes(c))).join('') : '<p class="muted">Nothing yet. Search a room or question a guest.</p>'}</div>
       </section>`;
     }
 

@@ -528,3 +528,25 @@ body.hud-on .mute { display: none; }
 @media (prefers-reduced-motion: reduce) { .card-stack .card, .meter.big.danger { animation: none; } .m-bar i { transition: none; } }
 .beat small { color: var(--red-text); }
 .candles .flame { grid-column: 1; } .candles b { grid-row: 1; grid-column: 2; } .candles .music-btn { grid-column: 3; }
+
+/* Notes: a bubble for clues you haven't looked at yet */
+.hud nav button { position: relative; }
+.badge { position: absolute; top: -7px; right: -7px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px;
+  background: var(--blood2); color: #fff; font: 700 13px/22px var(--body); font-style: normal; letter-spacing: 0; text-align: center;
+  box-shadow: 0 0 0 2px #0b0506, 0 0 12px #e0283a99; animation: pop .35s ease-out; }
+@keyframes pop { from { transform: scale(.4); } 60% { transform: scale(1.2); } }
+.fresh { padding: 12px; border-radius: 14px; border: 1px solid var(--gold); background: #2a1a0c66; }
+.fresh h3 { margin-top: 0; }
+.new-tag { float: right; color: #0b0506; background: var(--gold); border-radius: 6px; padding: 0 6px; letter-spacing: .08em; font-size: 12px; }
+.notes-help { background: var(--panel); border: 1px solid #ffffff1a; border-radius: 14px; padding: 4px 14px; }
+.notes-help summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--gold); font-size: 17px; }
+.notes-help ul { margin: 0 0 12px; padding-left: 18px; display: grid; gap: 8px; font-size: 16px; line-height: 1.5; }
+.notes-help .key i { margin-left: 0; font-size: 14px; }
+@media (prefers-reduced-motion: reduce) { .badge { animation: none; } }
+.notes-tip { display: flex; align-items: center; gap: 12px; text-align: left; width: 100%; padding: 10px 14px; border-radius: 14px;
+  background: var(--panel); border: 1px solid #ffffff1a; color: var(--ink); }
+.notes-tip img.ui { width: 34px; height: 34px; flex: none; }
+.notes-tip b { display: block; font-weight: 400; font-size: 17px; color: var(--gold); }
+.notes-tip small { display: block; font-size: 15px; color: var(--muted); line-height: 1.4; margin-top: 2px; }
+.notes-tip.has-new { border-color: var(--blood2); box-shadow: 0 0 14px #e0283a55; }
+.notes-tip.has-new b { color: var(--red-text); }
