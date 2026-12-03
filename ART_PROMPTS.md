@@ -1,0 +1,132 @@
+# Kiss Me, Killer: art prompts for ChatGPT
+
+Each prompt is complete on its own. Copy it, paste it into ChatGPT and save the image with the filename shown.
+Put the finished files in the `art/` folder and the game uses them automatically.
+
+## Tips
+
+- **Use one chat per character.** Make the first version, then use the short follow-up lines ("Same character…"). ChatGPT keeps the outfit and face consistent that way.
+- If ChatGPT gives you a square image, reply: **"Make it tall, 2:3 portrait."**
+- If it adds text or a border, reply: **"Remove the text and border."**
+
+## Sizes
+
+| What | Shape | Save as |
+|---|---|---|
+| Portraits (18) | Tall 2:3 (1024 × 1536) | PNG in `art/suspects/` |
+| Rooms (6) and title (1) | Tall 2:3 (1024 × 1536) is fine; the game crops it | JPG in `art/rooms/`, `art/title.jpg` |
+| App icon (1) | Square (1024 × 1024) | PNG at `resources/icon.png` |
+
+---
+
+## Portraits
+
+Every suspect has a **signature color**, like the pieces in a board game. Their outfit and lighting use it, so you can tell them apart at a glance.
+
+| Suspect | Color |
+|---|---|
+| Fallen Angel | Ivory |
+| Outlaw | Ember orange |
+| Killer Clown | Violet |
+| Vampire Heir | Scarlet |
+| Unseelie Royal | Emerald |
+| Werewolf | Gold |
+
+The cast includes butch and femme women and bear and twink men (see CAST.md), so keep those body types when ChatGPT drifts. Reply: **"Keep them a bear: bigger, bearded, broader."**
+
+The look is **flirty and alluring, never explicit**: confident poses, teasing smiles, bare shoulders at most, always fully clothed. If ChatGPT refuses a prompt, swap "flirty" for "romantic" and try again.
+
+### Fallen Angel (Ivory)
+**`angel-f.png`**
+> Flirty dark fantasy romance portrait of a fallen angel woman with silver hair, big black wings and a cracked gold halo, in an off-shoulder ivory gown, teasing half-smile. Soft ivory rim light, black background. Fully clothed, tasteful. Tall vertical image, no text.
+
+**`angel-m.png`**
+> Same character, now as a man with dark shoulder-length hair in an ivory shirt open at the collar.
+
+**`angel-nb.png`**
+> Same character, now androgynous with short ash-grey hair in a fitted ivory suit.
+
+### Outlaw (Ember orange)
+**`rebel-f.png`**
+> Flirty dark fantasy romance portrait of a butch biker woman with a short dark undercut, strong arms and tattoos, black leather jacket over a burnt-orange tank top, cocky smirk. Orange firelight rim light, black background. Fully clothed, tasteful. Tall vertical image, no text.
+
+**`rebel-m.png`**
+> Same character, now as a big bearded bear of a man, broad and hairy-chested, leather vest over a burnt-orange shirt, warm grin.
+
+**`rebel-nb.png`**
+> Same character, now androgynous with a shaved head and nose ring.
+
+### Killer Clown (Violet)
+**`clown-f.png`**
+> Flirty dark fantasy romance portrait of a sinister, playful clown woman with white face paint and a painted black tear, in a violet-and-black corseted harlequin costume, winking. Violet rim light, black background. Fully clothed, tasteful. Tall vertical image, no text.
+
+**`clown-m.png`**
+> Same character, now as a lean man with slicked-back black hair in a violet harlequin suit.
+
+**`clown-nb.png`**
+> Same character, now androgynous with a lavender bob.
+
+### Vampire Heir (Scarlet)
+**`vampire-f.png`**
+> Flirty dark fantasy romance portrait of a glamorous femme vampire woman with pale skin, red eyes, red lips and black pinned-up curls, in an off-shoulder scarlet 18th-century gown with rubies, holding a lace fan, sultry gaze. Scarlet rim light, black background. Fully clothed, tasteful. Tall vertical image, no text.
+
+**`vampire-m.png`**
+> Same character, now as a slender, pretty young man who looks nineteen, with soft dark curls and a choirboy face, in a scarlet 17th-century coat with a loosened lace collar, knowing smile. He is an adult.
+
+**`vampire-nb.png`**
+> Same character, now androgynous and glamorous with long platinum hair, glitter on the cheekbones and rings on every finger, in a high-collared scarlet velvet coat.
+
+### Unseelie Royal (Emerald)
+**`fae-f.png`**
+> Flirty dark fantasy romance portrait of a fae princess with pointed ears, long dark hair and a crown of black thorns, in an emerald gown of leaves, mischievous smile. Emerald rim light, black background. Fully clothed, tasteful. Tall vertical image, no text.
+
+**`fae-m.png`**
+> Same character, now as a fae prince with long black hair in a fitted emerald velvet coat.
+
+**`fae-nb.png`**
+> Same character, now androgynous with short silver hair.
+
+### Werewolf (Gold)
+**`wolf-f.png`**
+> Flirty dark fantasy romance portrait of a butch werewolf woman with a short messy auburn crop, muscular arms and glowing gold eyes, in work boots, a rolled-sleeve shirt and a mustard-gold waistcoat, shy smile. Gold rim light, big blood-red moon behind her, black background. Fully clothed, tasteful. Tall vertical image, no text.
+
+**`wolf-m.png`**
+> Same character, now as a big, soft-hearted bear of a man with a full beard and a hairy chest, shirt unbuttoned at the collar.
+
+**`wolf-nb.png`**
+> Same character, now androgynous with a shaggy grey-brown mullet.
+
+---
+## Rooms
+
+Use one new chat for all six so they match.
+
+**`ballroom.jpg`**
+> Empty gothic ballroom at midnight, chandeliers, masks on the floor, a blood-red moon through tall windows. Dark fantasy painting. Tall vertical image, no people, no text.
+
+**`crypt.jpg`**
+> Same style: an empty candlelit crypt with stone coffins and mist.
+
+**`garden.jpg`**
+> Same style: a black rose garden and hedge maze under a huge blood-red moon.
+
+**`library.jpg`**
+> Same style: a towering gothic library with a low fire.
+
+**`chapel.jpg`**
+> Same style: a ruined chapel with stained glass windows.
+
+**`tower.jpg`**
+> Same style: inside a stone bell tower with a huge bronze bell.
+
+## Title screen
+
+**`title.jpg`**
+> Gothic manor on a cliff under a giant blood-red moon, a white masquerade mask on black velvet in the foreground. Dark fantasy painting. Tall vertical image, empty dark sky at the top, no text.
+
+## App icon
+
+**`resources/icon.png`**
+> App icon: a white masquerade mask with a dark red lipstick kiss, centered on a deep blue background. Simple, bold, square, no text.
+
+Apple rejects icons with transparent or rounded corners, so save it as a flat square.

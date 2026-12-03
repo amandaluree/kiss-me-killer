@@ -1,0 +1,9 @@
+{
+  "appId": "com.kissmekiller.app",
+  "appName": "Kiss Me, Killer",
+  "webDir": "www",
+  "backgroundColor": "#060a14",
+  "plugins": {
+    "SplashScreen": { "launchShowDuration": 800, "backgroundColor": "#060a14", "showSpinner": false }
+  }
+}

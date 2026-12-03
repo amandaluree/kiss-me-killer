@@ -1,0 +1,512 @@
+/* Kiss Me, Killer: game engine and screens. */
+(() => {
+  'use strict';
+  const K = window.KMK;
+  const N = window.Native || { haptic() {} };
+  const $screen = document.getElementById('screen');
+  const $toast = document.getElementById('toast');
+  const SAVE = 'kmk-save-v1', GENDERS = 'kmk-genders-v1', PLAYER = 'kmk-player-v1';
+
+  /* ---------- helpers ---------- */
+  const rand = a => a[Math.floor(Math.random() * a.length)];
+  const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const byId = (list, id) => list.find(x => x.id === id);
+  const sus = id => byId(K.SUSPECTS, id);
+  const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+
+  let S = null; // game state
+  let genders = loadGenders();
+  let player = loadPlayer();
+
+  function loadGenders() {
+    try { const g = JSON.parse(localStorage.getItem(GENDERS)); if (g) return g; } catch (e) {}
+    const g = {}; K.SUSPECTS.forEach(s => g[s.id] = rand(['m', 'f', 'nb'])); return g;
+  }
+  function saveGenders() { localStorage.setItem(GENDERS, JSON.stringify(genders)); }
+  function save() { if (S) localStorage.setItem(SAVE, JSON.stringify(S)); }
+  function loadSave() { try { return JSON.parse(localStorage.getItem(SAVE)); } catch (e) { return null; } }
+
+  function who(id) {
+    const s = sus(id), g = (S ? S.genders : genders)[id];
+    return Object.assign({}, K.PRONOUNS[g], s.variants[g], { g });
+  }
+
+  /* Fill {tokens}. Suspect pronouns come from `id`; `extra` adds anything else. */
+  function fill(text, id, extra) {
+    const p = id ? who(id) : {};
+    const map = Object.assign({}, p, extra || {});
+    return text.replace(/\{(\w+)\}/g, (m, key) => {
+      if (key in map) return map[key];
+      const low = key.charAt(0).toLowerCase() + key.slice(1);
+      if (low in map) return cap(String(map[low]));
+      return m;
+    });
+  }
+
+  /* The player: their pronouns and who they're into. */
+  function loadPlayer() {
+    try { const p = JSON.parse(localStorage.getItem(PLAYER)); if (p && p.pr && p.into && p.into.length) return p; } catch (e) {}
+    return { pr: 'f', into: ['m', 'f', 'nb'] };
+  }
+  function savePlayer() { localStorage.setItem(PLAYER, JSON.stringify(player)); }
+  const playerPr = () => (S && S.player ? S.player.pr : player.pr);
+
+  /* Pick a suspect's line for this pairing, then fill its tokens.
+     A line can be a string, a list (one is picked at random), or an object keyed by
+     'suspect>player' gender ('f>m'), by suspect gender ('f'), by player gender ('>m') or '*'. */
+  function T(val, id) {
+    const sg = (S ? S.genders : genders)[id], pg = playerPr();
+    let v = val;
+    for (let i = 0; i < 4 && v && typeof v === 'object' && !Array.isArray(v); i++) {
+      v = v[sg + '>' + pg] ?? v[sg] ?? v['>' + pg] ?? v['*'];
+    }
+    if (Array.isArray(v)) v = rand(v);
+    return fill(v || '', id);
+  }
+
+  function toast(msg) {
+    $toast.textContent = msg; $toast.classList.add('show');
+    clearTimeout(toast.t); toast.t = setTimeout(() => $toast.classList.remove('show'), 2600);
+  }
+
+  /* ---------- art (falls back to sigil / gradient until real art is dropped in) ---------- */
+  function portrait(id, cls) {
+    const s = sus(id), g = (S ? S.genders : genders)[id];
+    return `<div class="portrait ${cls || ''}" style="--c:${s.color}">
+      <span class="sigil">${s.sigil}</span>
+      <img src="art/suspects/${id}-${g}.png" alt="" onerror="this.remove()">
+    </div>`;
+  }
+  const roomBg = id => `style="background-image:linear-gradient(180deg,rgba(4,8,20,.35),rgba(4,8,20,.95)),url(art/rooms/${id}.jpg)"`;
+
+  /* ---------- new mystery ---------- */
+  function newGame() {
+    const solution = { suspect: rand(K.SUSPECTS).id, weapon: rand(K.WEAPONS).id, room: rand(K.ROOMS).id };
+    const innocents = K.SUSPECTS.map(s => s.id).filter(id => id !== solution.suspect);
+    const deck = [
+      ...innocents.map(id => ({ kind: 'suspect', id })),
+      ...K.WEAPONS.filter(w => w.id !== solution.weapon).map(w => ({ kind: 'weapon', id: w.id })),
+      ...K.ROOMS.filter(r => r.id !== solution.room).map(r => ({ kind: 'room', id: r.id })),
+    ];
+    let roomCards, susCards;
+    for (let tries = 0; tries < 500; tries++) {
+      const d = shuffle(deck), order = shuffle(innocents);
+      roomCards = {}; susCards = {};
+      K.ROOMS.forEach((r, i) => roomCards[r.id] = d[i]);
+      let k = K.ROOMS.length;
+      order.forEach((id, i) => { const n = i < 4 ? 2 : 1; susCards[id] = d.slice(k, k + n); k += n; });
+      const okRooms = K.ROOMS.every(r => !(roomCards[r.id].kind === 'room' && roomCards[r.id].id === r.id));
+      const okSus = innocents.every(id => susCards[id].every(c => !(c.kind === 'suspect' && c.id === id)));
+      if (okRooms && okSus) break;
+    }
+    // the killer lies: they "clear" the real weapon and the real room
+    susCards[solution.suspect] = shuffle([{ kind: 'weapon', id: solution.weapon }, { kind: 'room', id: solution.room }]);
+
+    const hearts = {}; K.SUSPECTS.forEach(s => hearts[s.id] = 0);
+    S = {
+      v: 1, genders: Object.assign({}, genders), player: Object.assign({}, player), solution, roomCards, susCards,
+      candles: K.CANDLES, searched: {}, questioned: {}, confided: {}, hearts,
+      clues: [], marks: {}, positions: {}, here: null, with: null, line: null, screen: 'prologue', page: 0, ending: null,
+    };
+    scatter();
+    save();
+  }
+
+  function scatter() {
+    const count = {};
+    K.SUSPECTS.forEach(s => {
+      let r; do { r = rand(K.ROOMS).id; } while ((count[r] || 0) >= 2);
+      count[r] = (count[r] || 0) + 1; S.positions[s.id] = r;
+    });
+  }
+
+  function spend() {
+    S.candles--;
+    if (S.candles <= 0) { S.candles = 0; S.screen = 'dawn'; return; }
+    if (S.candles % 3 === 0) { scatter(); toast('The bell tolls. The guests drift between rooms.'); }
+  }
+
+  /* ---------- clues ---------- */
+  function itemName(c) {
+    if (c.kind === 'suspect') return who(c.id).name;
+    if (c.kind === 'weapon') return byId(K.WEAPONS, c.id).name;
+    return byId(K.ROOMS, c.id).name;
+  }
+  function otherTokens(c) {
+    if (c.kind !== 'suspect') return {};
+    const o = who(c.id);
+    return { other: o.short, other_they: o.they, other_is: o.is, keepsake: sus(c.id).keepsake };
+  }
+  function clueFromRoom(roomId, c) {
+    const room = byId(K.ROOMS, roomId).name;
+    const tpl = c.kind === 'suspect' ? K.CLUES.roomSuspect : c.kind === 'weapon' ? K.CLUES.roomWeapon : K.CLUES.roomRoom;
+    const text = fill(tpl, null, Object.assign({ room, weapon: c.kind === 'weapon' ? itemName(c) : '', room2: c.kind === 'room' ? itemName(c) : '' }, otherTokens(c)));
+    return { kind: c.kind, id: c.id, src: 'room:' + roomId, evidence: true, text };
+  }
+  function clueFromSuspect(susId, c) {
+    const tpl = c.kind === 'suspect' ? K.CLUES.saySuspect : c.kind === 'weapon' ? K.CLUES.sayWeapon : K.CLUES.sayRoom;
+    const text = fill(tpl, null, Object.assign({ weapon: c.kind === 'weapon' ? itemName(c) : '', room2: c.kind === 'room' ? itemName(c) : '' }, otherTokens(c)));
+    return { kind: c.kind, id: c.id, src: 'sus:' + susId, evidence: false, text };
+  }
+  function addClue(cl) {
+    if (!S.clues.some(x => x.src === cl.src && x.kind === cl.kind && x.id === cl.id)) S.clues.push(cl);
+  }
+  function itemStatus(kind, id) {
+    const cs = S.clues.filter(c => c.kind === kind && c.id === id);
+    if (cs.some(c => c.evidence)) return { st: 'cleared', by: [] };
+    if (cs.length) return { st: 'claimed', by: cs.map(c => c.src.slice(4)) };
+    return { st: 'open', by: [] };
+  }
+
+  /* ---------- actions ---------- */
+  const A = {
+    continue() { S = loadSave(); if (S) render(); },
+    begin() { newGame(); render(); },
+    nextPage() { S.page++; if (S.page >= K.PROLOGUE.length) S.screen = 'manor'; save(); render(); },
+    map() { S.screen = 'manor'; S.with = null; S.line = null; save(); render(); },
+    room(el) { S.here = el.dataset.id; S.screen = 'room'; S.line = null; save(); render(); },
+    search() {
+      const r = S.here;
+      if (S.searched[r]) return;
+      S.searched[r] = true;
+      const cl = clueFromRoom(r, S.roomCards[r]);
+      addClue(cl); S.line = cl.text; N.haptic('medium');
+      spend(); save(); render();
+    },
+    talk(el) { S.with = el.dataset.id; S.screen = 'suspect'; S.line = T(sus(S.with).greet, S.with); save(); render(); },
+    question() {
+      const id = S.with; if (S.questioned[id]) return;
+      S.questioned[id] = true;
+      const cl = clueFromSuspect(id, S.susCards[id][0]);
+      addClue(cl);
+      S.line = T(sus(id).question, id) + '<br><br>' + cl.text;
+      spend(); save(); render();
+    },
+    flirt(el) {
+      const id = S.with, s = sus(id), style = el.dataset.style;
+      const gain = style === s.likes ? 2 : style === s.hates ? 0 : 1;
+      const before = S.hearts[id];
+      S.hearts[id] = Math.min(5, before + gain);
+      S.line = T(s.flirt[style], id) + `<div class="gain ${gain ? '' : 'bad'}">${gain ? '+' + '♥'.repeat(gain) : 'no effect'}</div>`;
+      // story beats: each suspect opens up a little more at 1, 3 and 5 hearts
+      for (const t of [1, 3, 5]) if (s.arc && s.arc[t] && before < t && S.hearts[id] >= t) S.line += `<div class="beat"><small>${'♥'.repeat(t)}</small>${T(s.arc[t], id)}</div>`;
+      N.haptic(gain === 2 ? 'heavy' : 'light');
+      spend(); save(); render();
+    },
+    confide() {
+      const id = S.with; if (S.confided[id] || S.hearts[id] < 3) return;
+      S.confided[id] = true;
+      let c = S.susCards[id][1];
+      if (!c) c = S.roomCards[rand(K.ROOMS).id]; // only one secret of their own: they share a true rumor
+      const cl = clueFromSuspect(id, c);
+      addClue(cl);
+      S.line = T(sus(id).confide, id) + '<br><br>' + cl.text;
+      N.haptic('heavy');
+      spend(); save(); render();
+    },
+    notebook() { S.screen = 'notebook'; save(); render(); },
+    mark(el) {
+      const key = el.dataset.key, cycle = [undefined, 'x', 'q', 'star'];
+      S.marks[key] = cycle[(cycle.indexOf(S.marks[key]) + 1) % cycle.length];
+      if (!S.marks[key]) delete S.marks[key];
+      N.haptic('light'); save(); render();
+    },
+    accuse() { S.screen = 'accuse'; S.pick = S.pick || {}; save(); render(); },
+    pick(el) { S.pick[el.dataset.kind] = el.dataset.id; N.haptic('light'); save(); render(); },
+    confirmAccuse() {
+      const p = S.pick || {};
+      if (!p.suspect || !p.weapon || !p.room) return toast('Choose a suspect, a weapon and a room.');
+      S.ending = judge(p); S.screen = 'ending'; N.haptic('heavy'); save(); render();
+    },
+    again() { genders = Object.assign({}, S.genders); newGame(); S.page = K.PROLOGUE.length; S.screen = 'manor'; save(); render(); },
+    back() { S.screen = S.with ? 'suspect' : S.here ? 'room' : 'manor'; save(); render(); },
+  };
+
+  function judge(p) {
+    const sol = S.solution;
+    const right = ['suspect', 'weapon', 'room'].filter(k => p[k] === sol[k]).length;
+    const innocents = K.SUSPECTS.map(s => s.id).filter(id => id !== sol.suspect);
+    const love = innocents.reduce((a, b) => S.hearts[b] > S.hearts[a] ? b : a, innocents[0]);
+    return {
+      win: right === 3, right, accused: p,
+      love: S.hearts[love] >= 4 ? love : null,
+      lovedKiller: S.hearts[sol.suspect] >= 4,
+    };
+  }
+
+  /* ---------- screens ---------- */
+  let menuScreen = 'title';
+
+  function hud() {
+    const pct = S.candles / K.CANDLES;
+    return `<header class="hud">
+      <div class="candles" title="Actions left before dawn"><span class="flame">🕯️</span><b>${S.candles}</b><small>until dawn</small>
+        <i class="bar"><i style="width:${pct * 100}%"></i></i></div>
+      <nav>
+        ${S.candles > 0 ? `<button data-act="map" class="${S.screen === 'manor' ? 'on' : ''}">🏰<span>Manor</span></button>` : ''}
+        <button data-act="notebook" class="${S.screen === 'notebook' ? 'on' : ''}">📓<span>Notes</span></button>
+        <button data-act="accuse" class="accent ${S.screen === 'accuse' ? 'on' : ''}">⚖️<span>Accuse</span></button>
+      </nav>
+    </header>`;
+  }
+
+  function renderMenu() {
+    let h = '';
+    if (menuScreen === 'title') {
+      const saved = loadSave();
+      h = `<section class="title-screen">
+        <div class="title-art"></div>
+        <div class="title-inner">
+          <p class="kicker">A Blood Moon Masquerade</p>
+          <h1>Kiss Me,<br><span>Killer</span></h1>
+          <p class="tag">Every suspect wants you.<br>One of them wants you dead.</p>
+          <div class="stack">
+            ${saved && saved.screen !== 'ending' ? '<button class="btn primary" data-act="continue">Continue the night</button>' : ''}
+            <button class="btn ${saved && saved.screen !== 'ending' ? '' : 'primary'}" data-act="newCase">New mystery</button>
+            <button class="btn ghost" data-act="howto">How to play</button>
+          </div>
+        </div>
+      </section>`;
+    } else if (menuScreen === 'howto') {
+      h = `<section class="page">
+        <h2>How to play</h2>
+        <ol class="howto">
+          <li><b>Someone killed the Count.</b> The killer, the weapon and the room are different every game.</li>
+          <li><b>Search rooms</b> for physical evidence. Evidence never lies.</li>
+          <li><b>Question suspects.</b> Innocents tell the truth. <em>The killer lies</em>, and sounds exactly like everyone else.</li>
+          <li><b>Flirt</b> to earn hearts. Each suspect loves one style and hates another (their bio hints which). At 3♥ they'll confide a second secret.</li>
+          <li>Every action burns a <b>candle</b>. At dawn you must accuse.</li>
+          <li>If testimony ever clears <em>every</em> weapon or <em>every</em> room, someone lied, and the liar is your killer.</li>
+          <li>Solve it with 4♥ or more on an innocent, and you leave together.</li>
+        </ol>
+        <button class="btn primary" data-act="title">Back</button>
+      </section>`;
+    } else if (menuScreen === 'you') {
+      const PR = { f: 'She / her', m: 'He / him', nb: 'They / them' };
+      const INTO = { f: 'Women', m: 'Men', nb: 'Non-binary folks' };
+      h = `<section class="page you">
+        <h2>Who are you?</h2>
+        <p class="muted">The suspects will flirt with <em>you</em>, so tell them who they're talking to.</p>
+        <h3>Your pronouns</h3>
+        <div class="choice-row">${Object.entries(PR).map(([g, l]) =>
+          `<button class="choice ${player.pr === g ? 'on' : ''}" data-act="myPr" data-g="${g}">${l}</button>`).join('')}</div>
+        <h3>Who catches your eye?</h3>
+        <p class="muted small">Pick any. Your suspects start out as people you're into, and you can still change any of them.</p>
+        <div class="choice-row">${Object.entries(INTO).map(([g, l]) =>
+          `<button class="choice ${player.into.includes(g) ? 'on' : ''}" data-act="myInto" data-g="${g}">${player.into.includes(g) ? '♥ ' : ''}${l}</button>`).join('')}</div>
+        <button class="btn primary" data-act="matchType">Meet the suspects</button>
+        <button class="btn ghost" data-act="title">Back</button>
+      </section>`;
+    } else if (menuScreen === 'cast') {
+      h = `<section class="page cast">
+        <h2>Your suspects</h2>
+        <p class="muted">Choose who they are. Names, pronouns and portraits change with your pick. <button class="linkish" data-act="newCase">You: ${K.PRONOUNS[player.pr].they}/${K.PRONOUNS[player.pr].them} ✎</button></p>
+        <div class="all-row">All:
+          <button class="chip" data-act="allCast" data-g="f">Female</button>
+          <button class="chip" data-act="allCast" data-g="m">Male</button>
+          <button class="chip" data-act="allCast" data-g="nb">Non-binary</button>
+          <button class="chip" data-act="shuffleCast">🎲 Mix</button>
+        </div>
+        <div class="cast-list">
+          ${K.SUSPECTS.map(s => {
+            const g = genders[s.id], v = s.variants[g];
+            return `<div class="cast-card" style="--c:${s.color}">
+              ${portrait(s.id, 'sm')}
+              <div class="cast-info">
+                <small>${s.role} · ${s.colorName}</small>
+                <b>${v.name}</b>
+                <small class="muted">${K.PRONOUNS[g].they}/${K.PRONOUNS[g].them}</small>
+                <div class="seg">
+                  ${['f', 'm', 'nb'].map(x => `<button data-act="gender" data-id="${s.id}" data-g="${x}" class="${x === g ? 'on' : ''}">${x === 'nb' ? 'NB' : x.toUpperCase()}</button>`).join('')}
+                </div>
+              </div>
+            </div>`;
+          }).join('')}
+        </div>
+        <button class="btn primary sticky" data-act="begin">Enter the masquerade</button>
+      </section>`;
+    }
+    $screen.innerHTML = h; $screen.scrollTop = 0;
+  }
+
+  function render() {
+    if (!S) return renderMenu();
+    const scr = S.screen;
+    let h = '';
+
+    if (scr === 'prologue') {
+      h = `<section class="prologue" data-act="nextPage">
+        <div class="title-art"></div>
+        <p class="pro-text">${K.PROLOGUE[S.page]}</p>
+        <p class="tap">Tap to continue ${'•'.repeat(S.page + 1)}${'◦'.repeat(K.PROLOGUE.length - S.page - 1)}</p>
+      </section>`;
+    }
+
+    else if (scr === 'manor') {
+      h = hud() + `<section class="page">
+        <h2>Hollowheart Manor</h2>
+        <p class="muted">Where will you go?</p>
+        <div class="rooms">
+          ${K.ROOMS.map(r => {
+            const here = K.SUSPECTS.filter(s => S.positions[s.id] === r.id);
+            return `<button class="room-card ${S.searched[r.id] ? 'searched' : ''}" data-act="room" data-id="${r.id}" ${roomBg(r.id)}>
+              <span class="room-icon">${r.icon}</span>
+              <b>${r.name}</b>
+              <span class="faces">${here.map(s => `<i style="--c:${s.color}" title="${who(s.id).short}">${s.sigil}</i>`).join('')}</span>
+              ${S.searched[r.id] ? '<small class="done">searched</small>' : ''}
+            </button>`;
+          }).join('')}
+        </div>
+      </section>`;
+    }
+
+    else if (scr === 'room') {
+      const r = byId(K.ROOMS, S.here);
+      const here = K.SUSPECTS.filter(s => S.positions[s.id] === r.id);
+      h = hud() + `<section class="page room-view" ${roomBg(r.id)}>
+        <h2>${r.icon} ${r.name}</h2>
+        <p class="desc">${r.desc}</p>
+        ${S.line ? `<div class="line evidence">🔎 ${S.line}</div>` : ''}
+        <button class="btn ${S.searched[r.id] ? 'ghost' : 'primary'}" data-act="search" ${S.searched[r.id] ? 'disabled' : ''}>
+          ${S.searched[r.id] ? 'Already searched' : 'Search the room · 1 🕯️'}</button>
+        <h3>${here.length ? 'Here with you' : 'Nobody is here'}</h3>
+        <div class="here">
+          ${here.map(s => `<button class="here-card" data-act="talk" data-id="${s.id}" style="--c:${s.color}">
+            ${portrait(s.id, 'sm')}<span><b>${who(s.id).short}</b><small>${s.role} · ${s.colorName}</small><small class="hearts">${hearts(s.id)}</small></span></button>`).join('')}
+        </div>
+        <button class="btn ghost" data-act="map">← Back to the manor</button>
+      </section>`;
+    }
+
+    else if (scr === 'suspect') {
+      const id = S.with, s = sus(id), w = who(id), hz = S.hearts[id];
+      h = hud() + `<section class="page suspect-view" style="--c:${s.color}">
+        ${portrait(id, 'lg')}
+        <div class="nameplate"><small>${s.role} · ${s.colorName}</small><h2>${w.name}</h2><span class="hearts big">${hearts(id)}</span></div>
+        <p class="bio">${T(s.bio, id)}</p>
+        ${S.line ? `<div class="line">${S.line}</div>` : ''}
+        <div class="actions">
+          <button class="btn" data-act="question" ${S.questioned[id] ? 'disabled' : ''}>${S.questioned[id] ? 'Already questioned' : '❓ Question · 1 🕯️'}</button>
+          <div class="flirts">
+            ${Object.entries(K.FLIRTS).map(([k, f]) => `<button class="btn flirt" data-act="flirt" data-style="${k}">${f.icon} ${f.label}<small>${f.hint}</small></button>`).join('')}
+          </div>
+          <button class="btn primary" data-act="confide" ${S.confided[id] || hz < 3 ? 'disabled' : ''}>
+            ${S.confided[id] ? 'Secret shared' : hz < 3 ? '🔒 Confide (needs ♥♥♥)' : '🗝️ Ask for a secret · 1 🕯️'}</button>
+        </div>
+        <button class="btn ghost" data-act="room" data-id="${S.here}">← Back to the ${byId(K.ROOMS, S.here).name}</button>
+      </section>`;
+    }
+
+    else if (scr === 'notebook') {
+      const contradictions = ['weapon', 'room', 'suspect'].filter(kind => {
+        const list = kind === 'suspect' ? K.SUSPECTS : kind === 'weapon' ? K.WEAPONS : K.ROOMS;
+        return list.every(x => itemStatus(kind, x.id).st !== 'open');
+      });
+      h = hud() + `<section class="page notebook">
+        <h2>Detective's notebook</h2>
+        <p class="muted">Tap an entry to mark it ✗ / ? / ★. <span class="key"><i class="cleared">evidence</i> <i class="claimed">testimony</i></span></p>
+        ${contradictions.length ? `<div class="line warn">⚠️ Every ${contradictions.join(' and every ')} has been cleared. That's impossible. Someone lied to you, and whoever vouched for the real one is your killer.</div>` : ''}
+        ${section('Suspects', 'suspect', K.SUSPECTS, x => `<i class="dot" style="--c:${x.color}"></i>${x.sigil} ${who(x.id).name}`)}
+        ${section('Weapons', 'weapon', K.WEAPONS, x => `${x.icon} ${x.name}`)}
+        ${section('Rooms', 'room', K.ROOMS, x => `${x.icon} ${x.name}`)}
+        <h3>Clues (${S.clues.length})</h3>
+        <div class="clues">${S.clues.length ? S.clues.slice().reverse().map(c => {
+          const src = c.evidence ? '🔎 ' + byId(K.ROOMS, c.src.slice(5)).name : sus(c.src.slice(4)).sigil + ' ' + who(c.src.slice(4)).short;
+          return `<div class="clue ${c.evidence ? 'ev' : 'ts'}"><small>${src}</small>${c.text}</div>`;
+        }).join('') : '<p class="muted">Nothing yet. Search a room or question a guest.</p>'}</div>
+      </section>`;
+    }
+
+    else if (scr === 'accuse' || scr === 'dawn') {
+      const p = S.pick = S.pick || {};
+      const dawn = scr === 'dawn' || S.candles === 0;
+      h = (dawn ? '' : hud()) + `<section class="page accuse">
+        ${dawn ? '<h2>🌅 Dawn</h2><p class="muted">The last candle gutters out. The doors unlock. Name the killer before they walk free.</p>' : '<h2>Make your accusation</h2><p class="muted">You only get one. Choose carefully.</p>'}
+        ${pickRow('suspect', K.SUSPECTS, x => `${portrait(x.id, 'xs')}<span style="color:${x.color}">${who(x.id).short}</span>`)}
+        ${pickRow('weapon', K.WEAPONS, x => `<em>${x.icon}</em><span>${x.name}</span>`)}
+        ${pickRow('room', K.ROOMS, x => `<em>${x.icon}</em><span>${x.name}</span>`)}
+        <p class="verdict">${p.suspect ? who(p.suspect).short : '…'}, with the ${p.weapon ? byId(K.WEAPONS, p.weapon).name : '…'}, in the ${p.room ? byId(K.ROOMS, p.room).name : '…'}.</p>
+        <button class="btn primary" data-act="confirmAccuse">⚖️ I accuse</button>
+        <button class="btn ghost" data-act="notebook">Check my notes first</button>
+      </section>`;
+    }
+
+    else if (scr === 'ending') {
+      const e = S.ending, sol = S.solution, k = sol.suspect, ks = sus(k);
+      const solTxt = `${who(k).name}, with the ${byId(K.WEAPONS, sol.weapon).name}, in the ${byId(K.ROOMS, sol.room).name}.`;
+      let title, body;
+      if (e.win) {
+        body = `<div class="line">${T(ks.reveal, k)}</div>`;
+        if (e.love) {
+          title = 'A love that survived the night';
+          body += `${portrait(e.love, 'lg')}<div class="line romance">${T(sus(e.love).romance, e.love)}</div>`;
+        } else if (e.lovedKiller) {
+          title = 'Justice, alone';
+          body += `<div class="line">You loved ${who(k).short}. You caught ${who(k).them} anyway. It doesn't feel like winning.</div>`;
+        } else {
+          title = 'Case closed';
+          body += `<div class="line">The doors open on a grey morning. You walk out alone, the case solved, your heart unclaimed. Next masquerade, perhaps.</div>`;
+        }
+      } else {
+        title = 'The killer walks free';
+        body = `<p class="muted">You got ${e.right} of 3 right. It was ${solTxt}</p>${portrait(k, 'lg')}<div class="line doom">${T(ks.doom, k)}</div>`;
+      }
+      h = `<section class="page ending ${e.win ? 'win' : 'lose'}">
+        <p class="kicker">${e.win ? 'Solved' : 'Unsolved'}</p>
+        <h2>${title}</h2>
+        ${body}
+        <p class="muted small">${e.win ? 'The truth: ' + solTxt : ''}</p>
+        <button class="btn primary" data-act="again">New mystery, same suspects</button>
+        <button class="btn ghost" data-act="newCase">Recast the suspects</button>
+      </section>`;
+      localStorage.removeItem(SAVE);
+    }
+
+    $screen.innerHTML = h; $screen.scrollTop = 0;
+  }
+
+  function hearts(id) { const n = S.hearts[id]; return '♥'.repeat(n) + '<span class="empty">' + '♡'.repeat(5 - n) + '</span>'; }
+
+  function section(title, kind, list, label) {
+    return `<h3>${title}</h3><div class="nb-list">${list.map(x => {
+      const st = itemStatus(kind, x.id), key = kind + ':' + x.id, m = S.marks[key];
+      const by = st.st === 'claimed' ? `<small>per ${st.by.map(b => sus(b).sigil).join(' ')}</small>` : '';
+      return `<button class="nb ${st.st} ${m ? 'm-' + m : ''}" data-act="mark" data-key="${key}">
+        <span>${label(x)}</span>${by}<b>${m === 'x' ? '✗' : m === 'q' ? '?' : m === 'star' ? '★' : ''}</b></button>`;
+    }).join('')}</div>`;
+  }
+
+  function pickRow(kind, list, label) {
+    return `<div class="pick-row">${list.map(x => `<button class="pick ${S.pick[kind] === x.id ? 'on' : ''}" data-act="pick" data-kind="${kind}" data-id="${x.id}">${label(x)}</button>`).join('')}</div>`;
+  }
+
+  /* ---------- wiring ---------- */
+  A.title = () => { S = null; menuScreen = 'title'; renderMenu(); };
+  A.newCase = () => { S = null; menuScreen = 'you'; renderMenu(); };
+  A.toCast = () => { menuScreen = 'cast'; renderMenu(); };
+  A.myPr = el => { player.pr = el.dataset.g; savePlayer(); N.haptic('light'); renderMenu(); };
+  A.myInto = el => {
+    const g = el.dataset.g, i = player.into.indexOf(g);
+    if (i >= 0) { if (player.into.length > 1) player.into.splice(i, 1); } else player.into.push(g);
+    savePlayer(); N.haptic('light'); renderMenu();
+  };
+  A.matchType = () => {
+    K.SUSPECTS.forEach(s => { if (!player.into.includes(genders[s.id])) genders[s.id] = rand(player.into); });
+    saveGenders(); menuScreen = 'cast'; renderMenu();
+  };
+  A.howto = () => { S = null; menuScreen = 'howto'; renderMenu(); };
+  A.gender = el => { genders[el.dataset.id] = el.dataset.g; saveGenders(); N.haptic('light'); renderMenu(); };
+  A.shuffleCast = () => { K.SUSPECTS.forEach(s => genders[s.id] = rand(['m', 'f', 'nb'])); saveGenders(); renderMenu(); };
+  A.allCast = el => { K.SUSPECTS.forEach(s => genders[s.id] = el.dataset.g); saveGenders(); renderMenu(); };
+
+  $screen.addEventListener('click', ev => {
+    const el = ev.target.closest('[data-act]');
+    if (!el || el.disabled) return;
+    if (S && S.candles <= 0 && ['map', 'room', 'talk', 'search', 'question', 'flirt', 'confide'].includes(el.dataset.act)) { S.screen = 'dawn'; return render(); }
+    const fn = A[el.dataset.act];
+    if (fn) fn(el);
+  });
+
+  window.KMKDebug = { state: () => S }; // handy while testing in a browser
+  renderMenu();
+})();
