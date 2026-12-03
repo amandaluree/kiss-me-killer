@@ -162,7 +162,7 @@ h1 span { color: var(--blood2); font-style: italic; }
 .line.warn { border-left-color: var(--warn); color: #ffe3b0; }
 .line.romance { border-left-color: var(--gold); font-style: italic; }
 .line.doom { border-left-color: #6b6b6b; }
-.gain { margin-top: 8px; color: var(--blood2); font-size: 14px; letter-spacing: .1em; }
+.gain { margin-top: 8px; color: var(--red-text); font-size: 14px; letter-spacing: .1em; }
 .gain.bad { color: var(--muted); }
 
 /* suspect */
@@ -244,7 +244,7 @@ h1 span { color: var(--blood2); font-style: italic; }
 .beat small { display: block; font-style: normal; color: var(--blood2); letter-spacing: .15em; margin-bottom: 4px; }
 /* danger: temper and warnings */
 .temper { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 6px auto 0; padding: 3px 10px; width: max-content; border-radius: 999px; background: #0b0506c7; font-size: 12px; }
-.temper small { color: var(--muted); letter-spacing: .15em; text-transform: uppercase; font-size: 10px; }
+.temper small { color: var(--muted); letter-spacing: .1em; text-transform: uppercase; font-size: 12px; }
 .temper .notches { display: flex; gap: 3px; }
 .temper .notches i { width: 18px; height: 6px; border-radius: 3px; background: #ffffff1f; }
 .temper .notches i.on { background: #ff3b3b; box-shadow: 0 0 8px #ff2a2a; }
@@ -292,7 +292,7 @@ h1 span { color: var(--blood2); font-style: italic; }
   background-image: linear-gradient(180deg, #0b050600 52%, #0b0506 90%), url(art/rooms/hall.jpg); }
 
 /* readability: every line of text that sits on art gets a dark plate under it, not just a shadow */
-.title-inner::before { content: ''; position: absolute; inset: -30px -10px 0; z-index: -1;
+.title-inner::before { content: ''; position: absolute; inset: -30px 0 0; z-index: -1;
   background: radial-gradient(ellipse 70% 60% at 50% 45%, #0b0506d9, #0b050600 100%); }
 .title-inner { z-index: 0; }
 .tag { display: inline-block; background: #0b0506c7; padding: 6px 14px; border-radius: 12px; color: #d9c3bf; }
@@ -326,7 +326,7 @@ h1 span { color: var(--blood2); font-style: italic; }
   background: var(--panel); border-top: 1px solid #ffffff22; border-radius: 22px 22px 0 0; box-shadow: 0 -10px 40px #000; animation: sheet-up .22s ease-out; }
 .sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
 .sheet-head h3 { font-size: 22px; }
-.sheet-x { width: 44px; height: 44px; border-radius: 50%; background: #ffffff12; color: var(--ink); font-size: 18px; }
+.sheet-x { flex: none; width: 44px; height: 44px; border-radius: 50%; background: #ffffff12; color: var(--ink); font-size: 18px; }
 .sheet-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .sheet-grid .pick { width: auto; min-width: 0; }
 .sheet-grid .pick .portrait.xs { width: 56px; }
@@ -379,7 +379,7 @@ h1 span { color: var(--blood2); font-style: italic; }
 .book-page.locked b { color: var(--muted); letter-spacing: .2em; }
 .book-read .portrait.lg { margin: 0 auto 8px; }
 .book-note { margin: 16px 0 4px; padding: 10px 12px; border-radius: 10px; background: #0b0506e6; border: 1px solid #c9a24a88; font-size: 14px; }
-.book-note small { display: block; color: #d9b45a; letter-spacing: .15em; text-transform: uppercase; font-size: 11px; margin-bottom: 3px; }
+.book-note small { display: block; color: #d9b45a; letter-spacing: .15em; text-transform: uppercase; font-size: 12px; margin-bottom: 3px; }
 
 /* custom UI icons (art/ui), in place of emoji: they scale with the text around them */
 img.ui { display: inline-block; width: 1.25em; height: 1.25em; vertical-align: -.28em; object-fit: contain; margin: 0 .08em; }
@@ -412,7 +412,7 @@ img.ui { display: inline-block; width: 1.25em; height: 1.25em; vertical-align: -
 .gauges { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-top: 6px; }
 .gauges .temper { margin: 0; }
 .affection { display: inline-flex; align-items: center; gap: 8px; padding: 3px 10px; border-radius: 999px; background: #0b0506c7; font-size: 12px; white-space: nowrap; }
-.affection small { color: var(--muted); letter-spacing: .15em; text-transform: uppercase; font-size: 10px; }
+.affection small { color: var(--muted); letter-spacing: .1em; text-transform: uppercase; font-size: 12px; }
 .affection .hearts { display: inline-flex; align-items: center; }
 .affection b { font-weight: 600; color: var(--red-text); min-width: 64px; text-align: left; }
 .affection.big .hearts img.ui { width: 20px; height: 20px; }
@@ -420,3 +420,23 @@ img.ui { display: inline-block; width: 1.25em; height: 1.25em; vertical-align: -
 .here-card .affection small { display: none; }
 .here-card .affection .hearts img.ui { width: 18px; height: 18px; }
 .here-card .affection b { font-family: inherit; font-size: 13px; font-weight: 600; min-width: 0; }
+
+/* accessibility pass: 44px tap targets and readable toggles */
+.chip { min-height: 44px; display: inline-flex; align-items: center; padding: 8px 14px; }
+.seg button { min-height: 44px; min-width: 44px; }
+.seg button.on { background: color-mix(in srgb, var(--c) 78%, #fff); color: #0b0506; }
+.linkish.you-link { min-height: 44px; }
+/* the smallest phones (320 wide): tighter nav and room labels so nothing runs off the edge */
+@media (max-width: 359px) {
+  .hud { gap: 4px; }
+  .hud nav { gap: 4px; }
+  .hud nav button { min-width: 48px; padding: 6px 5px; }
+  .hud nav button span { font-size: 12px; letter-spacing: 0; }
+  .map-room .mr-name { font-size: 12px; max-width: 100%; flex-direction: column; align-items: flex-start; gap: 2px; }
+  .mr-name .ico { width: 24px; height: 24px; }
+  .map-room { min-width: 0; }
+}
+/* iOS "Reduce Motion": no throbbing, flickering or sliding */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
