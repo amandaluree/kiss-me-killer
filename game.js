@@ -420,7 +420,7 @@
 
     if (scr === 'prologue') {
       h = `<section class="prologue" data-act="nextPage">
-        <div class="title-art"></div>
+        <div class="title-art${S.page ? ' inside' : ''}"></div>
         <p class="pro-text">${K.PROLOGUE[S.page]}</p>
         <p class="tap">Tap to continue ${'•'.repeat(S.page + 1)}${'◦'.repeat(K.PROLOGUE.length - S.page - 1)}</p>
       </section>`;
