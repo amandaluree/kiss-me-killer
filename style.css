@@ -243,7 +243,21 @@ h1 span { color: var(--blood2); font-style: italic; }
 .beat { margin-top: 12px; padding-top: 12px; border-top: 1px dashed #ffffff22; font-style: italic; color: #f4e9d8; }
 .beat small { display: block; font-style: normal; color: var(--blood2); letter-spacing: .15em; margin-bottom: 4px; }
 /* danger: temper and warnings */
-.temper { display: block; margin-top: 4px; font-size: 16px; letter-spacing: 2px; filter: drop-shadow(0 0 6px #ff2a2a); }
+.temper { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 6px auto 0; padding: 3px 10px; width: max-content; border-radius: 999px; background: #0b0506c7; font-size: 12px; }
+.temper small { color: var(--muted); letter-spacing: .15em; text-transform: uppercase; font-size: 10px; }
+.temper .notches { display: flex; gap: 3px; }
+.temper .notches i { width: 18px; height: 6px; border-radius: 3px; background: #ffffff1f; }
+.temper .notches i.on { background: #ff3b3b; box-shadow: 0 0 8px #ff2a2a; }
+.temper b { font-weight: 600; color: var(--muted); min-width: 64px; text-align: left; }
+.temper.t1 b { color: #ff9b6b; } .temper.t2 b, .temper.t3 b { color: #ff4b4b; }
+.temper.t2 { animation: throb 1.6s ease-in-out infinite; }
+/* turning the tables */
+.test { margin-top: 12px; padding: 14px; border-radius: 14px; background: #0b0506e6; border: 1px solid color-mix(in srgb, var(--c) 55%, transparent); display: grid; gap: 8px; }
+.test-ask { font-style: italic; margin-bottom: 4px; line-height: 1.5; }
+.btn.answer { text-align: left; font-size: 15px; line-height: 1.4; padding: 12px 14px; }
+.test small { text-align: center; }
+.answered { margin-top: 12px; padding-top: 12px; border-top: 1px solid #ffffff1f; }
+.you-said { color: var(--you); font-style: italic; margin-bottom: 6px; }
 .warn-beat { margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: #3a0a0a66; border: 1px solid #ff3b3b55; }
 .warn-beat small { display: block; color: #ff6b6b; letter-spacing: .15em; text-transform: uppercase; font-size: 12px; margin-bottom: 4px; }
 .warn-beat.lvl2 { background: #5a0808aa; border-color: #ff3b3b; box-shadow: 0 0 24px #ff2a2a55; animation: throb 1.2s ease-in-out 2; }

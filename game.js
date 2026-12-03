@@ -199,6 +199,44 @@
     return { st: 'open', by: [] };
   }
 
+  /* ---------- temper ---------- */
+  const fuseOf = id => id === S.solution.suspect ? K.FUSE.killer : K.FUSE.innocent;
+  /* one strike: true if that was the last one (the ending is already set) */
+  function provoke(id) {
+    S.anger = S.anger || {};
+    S.anger[id] = (S.anger[id] || 0) + 1;
+    if (S.anger[id] < fuseOf(id)) return false;
+    S.test = null;
+    S.ending = { dead: true, by: id, win: false, right: 0 };
+    S.screen = 'ending'; N.haptic('heavy'); save();
+    return true;
+  }
+  function soothe(id) { if (S.anger && S.anger[id]) S.anger[id]--; }
+  const warnLevel = id => fuseOf(id) - S.anger[id] <= 1 ? 2 : 1; // the last strike before they snap gets the final warning
+  const warnBeat = (id, text) => { const l = warnLevel(id); return `<div class="warn-beat lvl${l}"><small>${l === 2 ? '🔪 Final warning' : '🔪 Warning'}</small>${text}</div>`; };
+  /* story beats: each suspect opens up a little more at 1, 3 and 5 hearts */
+  function beats(id, before) {
+    const s = sus(id); let out = '';
+    for (const t of [1, 3, 5]) if (s.arc && s.arc[t] && before < t && S.hearts[id] >= t) out += `<div class="beat"><small>${'♥'.repeat(t)}</small>${T(s.arc[t], id)}</div>`;
+    return out;
+  }
+  /* the always-visible temper gauge: three notches, whatever their fuse */
+  function temper(id) {
+    const a = (S.anger && S.anger[id]) || 0, word = ['Calm', 'Irritated', 'Seething', 'Seething'][Math.min(a, 3)];
+    return `<span class="temper t${Math.min(a, 3)}" title="Temper" aria-label="Temper: ${word}"><small>Temper</small><span class="notches">${[0, 1, 2].map(i => `<i class="${i < a ? 'on' : ''}"></i>`).join('')}</span><b>${word}</b></span>`;
+  }
+  /* turning the tables: after questions and secrets they ask you something back */
+  function startTest(id) {
+    const all = K.TESTS && K.TESTS[id]; if (!all) return;
+    S.tested = S.tested || {};
+    const used = S.tested[id] || [], left = all.map((_, i) => i).filter(i => !used.includes(i));
+    if (!left.length) return;
+    const i = rand(left);
+    S.tested[id] = used.concat(i);
+    S.test = { id, i, order: [0, 1, 2].sort(() => Math.random() - .5) };
+  }
+  const pendingTest = id => S.test && S.test.id === id ? S.test : null;
+
   /* ---------- actions ---------- */
   const A = {
     continue() { S = loadSave(); if (S) render(); },
@@ -216,45 +254,56 @@
     },
     talk(el) { S.with = el.dataset.id; S.screen = 'suspect'; S.line = T(sus(S.with).greet, S.with); save(); render(); },
     question() {
-      const id = S.with; if (S.questioned[id]) return;
+      const id = S.with; if (S.questioned[id] || pendingTest(id)) return;
       S.questioned[id] = true;
       const cl = clueFromSuspect(id, S.susCards[id][0]);
       addClue(cl);
       S.line = T(sus(id).question, id) + '<br><br>' + cl.text;
+      startTest(id);
       spend(); save(); render();
     },
     flirt(el) {
       const id = S.with, s = sus(id), style = el.dataset.style;
+      if (pendingTest(id)) return;
       const gain = style === s.likes ? 2 : style === s.hates ? 0 : 1;
       const before = S.hearts[id];
       S.hearts[id] = Math.min(5, before + gain);
       // danger: the hated style raises their temper; the style they love calms it
-      S.anger = S.anger || {};
-      const fuse = id === S.solution.suspect ? K.FUSE.killer : K.FUSE.innocent;
-      if (style === s.hates) S.anger[id] = (S.anger[id] || 0) + 1;
-      else if (style === s.likes && S.anger[id]) S.anger[id]--;
-      if ((S.anger[id] || 0) >= fuse) {
-        S.ending = { dead: true, by: id, win: false, right: 0 };
-        S.screen = 'ending'; N.haptic('heavy'); save(); return render();
-      }
-      S.line = T(s.flirt[style], id) + `<div class="gain ${gain ? '' : 'bad'}">${gain ? '+' + '♥'.repeat(gain) : 'no effect'}</div>`;
-      // story beats: each suspect opens up a little more at 1, 3 and 5 hearts
-      for (const t of [1, 3, 5]) if (s.arc && s.arc[t] && before < t && S.hearts[id] >= t) S.line += `<div class="beat"><small>${'♥'.repeat(t)}</small>${T(s.arc[t], id)}</div>`;
-      if (style === s.hates) {
-        const level = fuse - S.anger[id] <= 1 ? 2 : 1; // the last strike before they snap gets the final warning
-        S.line += `<div class="warn-beat lvl${level}"><small>${level === 2 ? '🔪 Final warning' : '🔪 Warning'}</small>${T(K.DANGER[id].warn[level], id)}</div>`;
-      }
+      if (style === s.hates) { if (provoke(id)) return render(); }
+      else if (style === s.likes) soothe(id);
+      // the more they like you, the further the flirt goes
+      const tier = before >= 4 ? 2 : before >= 2 ? 1 : 0, more = K.FLIRT_MORE && K.FLIRT_MORE[id] && K.FLIRT_MORE[id][style] && K.FLIRT_MORE[id][style][tier];
+      S.line = T(more || s.flirt[style], id) + `<div class="gain ${gain ? '' : 'bad'}">${gain ? '+' + '♥'.repeat(gain) : 'no effect'}</div>`;
+      S.line += beats(id, before);
+      if (style === s.hates) S.line += warnBeat(id, T(K.DANGER[id].warn[warnLevel(id)], id));
       N.haptic(gain === 2 ? 'heavy' : style === s.hates ? 'heavy' : 'light');
       spend(); save(); render();
     },
+    /* they turned the question back on you */
+    answer(el) {
+      const id = S.with, t = pendingTest(id); if (!t) return;
+      const a = K.TESTS[id][t.i].answers[+el.dataset.i], before = S.hearts[id];
+      S.test = null;
+      let line = `<div class="you-said">${fill(a.say, id)}</div>${T(a.react, id)}`;
+      if (a.fx === 'love') {
+        S.hearts[id] = Math.min(5, before + 1); soothe(id);
+        line += `<div class="gain">+♥</div>` + beats(id, before); N.haptic('medium');
+      } else if (a.fx === 'hurt') {
+        if (provoke(id)) return render();
+        line += warnBeat(id, warnLevel(id) === 2 ? 'One more wrong word and it\'s over.' : 'You\'ve hit a nerve.'); N.haptic('heavy');
+      } else N.haptic('light');
+      S.line = (S.line || '') + `<div class="answered">${line}</div>`;
+      save(); render();
+    },
     confide() {
-      const id = S.with; if (S.confided[id] || S.hearts[id] < 3) return;
+      const id = S.with; if (S.confided[id] || S.hearts[id] < 3 || pendingTest(id)) return;
       S.confided[id] = true;
       let c = S.susCards[id][1];
       if (!c) c = S.roomCards[rand(K.ROOMS).id]; // only one secret of their own: they share a true rumor
       const cl = clueFromSuspect(id, c);
       addClue(cl);
       S.line = T(sus(id).confide, id) + '<br><br>' + cl.text;
+      startTest(id);
       N.haptic('heavy');
       spend(); save(); render();
     },
@@ -365,7 +414,8 @@
           <li>If testimony ever clears <em>every</em> weapon or <em>every</em> room, someone lied, and the liar is your killer.</li>
           <li><b>Slip away.</b> At 5♥, if they aren't angry with you, you can steal away somewhere private. It costs ${K.TRYST_COST} candles. Afterwards they'll whisper something, but the killer whispers lies.</li>
           <li>Solve it with 4♥ or more on an innocent, and you leave together.</li>
-          <li><b>Watch their temper.</b> Flirt in the style someone hates and they'll warn you. Push them too far and they'll kill you. A style they love calms them down. Some fuses are shorter than others.</li>
+          <li><b>Watch their temper.</b> The gauge under their hearts shows how angry they are. Flirting in a style they hate, or giving the wrong answer when they question you back, makes it worse. Push too far and they'll kill you. A flirt they love or an answer they like calms them down. Some fuses are shorter than others.</li>
+          <li><b>They ask questions too.</b> When you question someone or ask for a secret, they may turn it around on you. The right answer wins a heart.</li>
         </ol>
         <button class="btn primary" data-act="title">Back</button>
       </section>`;
@@ -474,9 +524,13 @@
       const id = S.with, s = sus(id), w = who(id), hz = S.hearts[id];
       h = hud() + `<section class="page suspect-view" style="--c:${s.color}">
         ${portrait(id, 'lg')}
-        <div class="nameplate"><small>${s.role} · ${s.colorName}</small><h2>${w.name}</h2><span class="hearts big">${hearts(id)}</span>${(S.anger && S.anger[id]) ? `<span class="temper" title="Temper">${'🔪'.repeat(S.anger[id])}</span>` : ''}</div>
+        <div class="nameplate"><small>${s.role} · ${s.colorName}</small><h2>${w.name}</h2><span class="hearts big">${hearts(id)}</span>${temper(id)}</div>
         <p class="bio">${T(s.bio, id)}</p>
         ${S.line ? `<div class="line">${S.line}</div>` : ''}
+        ${pendingTest(id) ? (() => { const t = pendingTest(id), q = K.TESTS[id][t.i]; return `<div class="test" role="group" aria-label="Your answer">
+          <div class="test-ask">${T(q.ask, id)}</div>
+          ${t.order.map(i => `<button class="btn answer" data-act="answer" data-i="${i}">${fill(q.answers[i].say, id)}</button>`).join('')}
+          <small class="muted">Choose your words carefully.</small></div>`; })() : `
         <div class="actions">
           <button class="btn" data-act="question" ${S.questioned[id] ? 'disabled' : ''}>${S.questioned[id] ? 'Already questioned' : '❓ Question · 1 🕯️'}</button>
           <div class="flirts">
@@ -487,7 +541,7 @@
           ${K.TRYST && K.TRYST[id] ? `<button class="btn tryst-btn" data-act="slipAway" ${canTryst(id) ? '' : 'disabled'}>${
             S.tryst && S.tryst[id] ? '🌙 A night to remember' : hz < 5 ? '🔒 Slip away together (needs ♥♥♥♥♥)' : (S.anger && S.anger[id]) ? '🔪 Too angry to slip away' : S.candles <= K.TRYST_COST ? '🕯️ Not enough night left' : `🌙 Slip away together · ${K.TRYST_COST} 🕯️`}</button>` : ''}
         </div>
-        <button class="btn ghost" data-act="room" data-id="${S.here}">← Back to the ${byId(K.ROOMS, S.here).name}</button>
+        <button class="btn ghost" data-act="room" data-id="${S.here}">← Back to the ${byId(K.ROOMS, S.here).name}</button>`}
       </section>`;
     }
 
