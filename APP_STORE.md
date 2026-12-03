@@ -19,8 +19,8 @@ After changing any game file, push to GitHub. The next Codemagic build picks it 
 
 ## Before the App Store (not needed for TestFlight)
 
-- [ ] App icon: make `resources/icon.png` from ART_PROMPTS.md, then run `npm run icons`. The app currently has Capacitor's placeholder icon.
-- [ ] Portraits and room art in `art/`.
+- [x] App icon: `resources/icon.png` (the kissed mask), generated with `npm run icons` on a dark splash.
+- [x] Portraits, room art and title art in `art/`.
 - [ ] Store listing, screenshots, privacy answers (**Data not collected**: the game has no accounts, ads or tracking), and age rating.
   - Expect **17+** / Mature: murder themes (non-graphic) and suggestive romance with no nudity.
 

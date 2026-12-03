@@ -77,7 +77,7 @@
       <img src="art/suspects/${id}-${g}.jpg" alt="" onerror="this.remove()">
     </div>`;
   }
-  const roomBg = id => `style="background-image:linear-gradient(180deg,rgba(4,8,20,.35),rgba(4,8,20,.95)),url(art/rooms/${id}.jpg)"`;
+  const roomBg = id => `style="background-image:linear-gradient(180deg,rgba(4,8,20,.72),rgba(4,8,20,.6) 40%,rgba(4,8,20,.95)),url(art/rooms/${id}.jpg)"`;
 
   /* ---------- new mystery ---------- */
   function newGame() {
