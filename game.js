@@ -74,7 +74,7 @@
     const s = sus(id), g = (S ? S.genders : genders)[id];
     return `<div class="portrait ${cls || ''}" style="--c:${s.color}">
       <span class="sigil">${s.sigil}</span>
-      <img src="art/suspects/${id}-${g}.png" alt="" onerror="this.remove()">
+      <img src="art/suspects/${id}-${g}.jpg" alt="" onerror="this.remove()">
     </div>`;
   }
   const roomBg = id => `style="background-image:linear-gradient(180deg,rgba(4,8,20,.35),rgba(4,8,20,.95)),url(art/rooms/${id}.jpg)"`;

@@ -11,9 +11,12 @@ Put the finished files in the `art/` folder and the game uses them automatically
 
 ## Sizes
 
+Save whatever ChatGPT gives you (PNG is fine). To shrink new art for the app, run:`powershell -ExecutionPolicy Bypass -File scripts\compress-art.ps1 -From <folder of PNGs> -To art\rooms`. It turns each PNG into a much smaller JPG at the same size.
+
+
 | What | Shape | Save as |
 |---|---|---|
-| Portraits (18) | Tall 2:3 (1024 × 1536) | PNG in `art/suspects/` |
+| Portraits (18) ✅ done | Tall 2:3 (1024 × 1536) | PNG is fine; it gets converted to JPG in `art/suspects/` |
 | Rooms (6) and title (1) | Tall 2:3 (1024 × 1536) is fine; the game crops it | JPG in `art/rooms/`, `art/title.jpg` |
 | App icon (1) | Square (1024 × 1024) | PNG at `resources/icon.png` |
 

@@ -70,7 +70,7 @@ h1 span { color: var(--blood2); font-style: italic; }
 .portrait .sigil { position: relative; z-index: 1; font-size: 34px; margin-top: -40%; filter: drop-shadow(0 0 12px var(--c)); }
 .portrait.xs { width: 44px; border-radius: 10px; } .portrait.xs .sigil { font-size: 18px; } .portrait.xs::after { display: none; }
 .portrait.sm { width: 74px; } .portrait.sm .sigil { font-size: 26px; }
-.portrait.lg { width: 44%; margin: 0 auto; border-radius: 20px; box-shadow: 0 0 60px color-mix(in srgb, var(--c) 40%, transparent); }
+.portrait.lg { width: 50%; margin: 0 auto; border-radius: 20px; box-shadow: 0 0 60px color-mix(in srgb, var(--c) 40%, transparent); }
 .portrait.lg .sigil { font-size: 64px; }
 
 /* cast */
@@ -135,7 +135,7 @@ h1 span { color: var(--blood2); font-style: italic; }
 .gain.bad { color: var(--muted); }
 
 /* suspect */
-.suspect-view .nameplate { text-align: center; margin-top: -30px; position: relative; z-index: 3; }
+.suspect-view .nameplate { text-align: center; margin-top: 4px; position: relative; z-index: 3; }
 .nameplate small { text-transform: uppercase; letter-spacing: .2em; font-size: 11px; color: var(--c); }
 .nameplate h2 { font-size: 30px; text-shadow: 0 2px 16px #000; }
 .hearts { color: var(--blood2); letter-spacing: 2px; } .hearts .empty { color: #ffffff30; }
