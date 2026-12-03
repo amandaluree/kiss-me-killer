@@ -802,6 +802,10 @@
   function paint(h, key) {
     const y = key === lastView ? $screen.scrollTop : 0;
     lastView = key;
+    // the score follows the story: a death gets its own music, and so do stolen nights and happy endings
+    const kind = S ? (S.screen === 'ending' ? (S.ending.dead ? 'death' : S.ending.love ? 'love' : 'main') : ['tryst', 'trystScene'].includes(S.screen) ? 'love' : 'main')
+      : menuScreen === 'page' && loadBook()[bookKey] ? ({ death: 'death', tryst: 'love', love: 'love' })[loadBook()[bookKey].kind] : 'main';
+    Music.mood(kind);
     $screen.innerHTML = iconize(h); $screen.scrollTop = y; a11y(); if (typeof drawMute === 'function') drawMute();
     if (revealCard) {
       revealCard = false;
