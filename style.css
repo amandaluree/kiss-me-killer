@@ -119,16 +119,22 @@ h1 span { color: var(--blood2); font-style: italic; }
 .room-card.searched { border-color: #5fbf8a44; }
 
 /* floor plan */
-.floorplan { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: 1fr 1fr .8fr; gap: 6px;
-  padding: 6px; border-radius: 18px; background: #2a1215; border: 2px solid #4a1c22; box-shadow: inset 0 0 30px #000a; aspect-ratio: 1 / 1.15; }
+.floorplan { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: 1fr 1fr .8fr; gap: 5px;
+  padding: 5px; border-radius: 18px; background: #2a1215; border: 2px solid #4a1c22; box-shadow: inset 0 0 30px #000a; min-height: max(500px, calc(100svh - 230px)); }
 .floorplan .hall { grid-area: 2 / 2; border-radius: 10px; display: grid; place-items: center; text-align: center; position: relative;
   background-color: #140809; background-size: cover; background-position: center 62%; border: 1px solid #ffffff22; }
-.floorplan .hall span { font-family: var(--display); font-size: 14px; color: var(--ink); text-shadow: 0 1px 6px #000, 0 0 2px #000; letter-spacing: .08em; }
-.map-room { position: relative; border-radius: 10px; border: 1px solid #ffffff22; padding: 7px; text-align: left; color: var(--ink);
+.floorplan .hall span { font-family: var(--display); font-size: 14px; color: var(--ink); background: #0b0506cc; padding: 3px 8px; border-radius: 6px; letter-spacing: .08em; }
+.map-room { position: relative; border-radius: 10px; border: 1px solid #ffffff22; padding: 5px; text-align: left; color: var(--ink);
   display: flex; flex-direction: column; justify-content: space-between; background-color: var(--panel); background-size: cover; background-position: center; overflow: hidden; }
 .map-room.garden { background-color: #0c1a14; border-color: #5fbf8a33; }
-.map-room .mr-name { font-family: var(--display); font-size: 14px; line-height: 1.15; text-shadow: 0 1px 6px #000, 0 0 2px #000; }
-.map-room .tokens { display: flex; flex-wrap: wrap; gap: 4px; }
+.map-room .mr-name { align-self: flex-start; font-family: var(--display); font-size: 14px; line-height: 1.15; background: #0b0506cc; padding: 3px 7px; border-radius: 6px; }
+.map-room .tokens { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.map-room.garden .tokens { flex-direction: row; justify-content: flex-start; gap: 10px; }
+.guest { display: flex; flex-direction: column; align-items: center; gap: 0; max-width: 100%; }
+.guest b { position: relative; margin-top: -6px; max-width: 100%; padding: 1px 7px; border-radius: 999px; background: #0b0506e6;
+  border: 1px solid color-mix(in srgb, var(--c) 70%, transparent); font-size: 12px; font-weight: 600; color: var(--ink);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.guest .token { width: 40px; height: 40px; flex: none; }
 .token { position: relative; width: 42px; height: 42px; border-radius: 50%; overflow: hidden; border: 2px solid var(--c);
   background: color-mix(in srgb, var(--c) 35%, #000); box-shadow: 0 0 10px color-mix(in srgb, var(--c) 60%, transparent); display: grid; place-items: center; }
 .token i { font-style: normal; font-size: 16px; }
@@ -139,8 +145,6 @@ h1 span { color: var(--blood2); font-style: italic; }
 .pin { position: absolute; bottom: 6px; right: 6px; font-style: normal; font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
   background: var(--gold); color: #1a1205; border-radius: 999px; padding: 2px 7px; }
 .floorplan .hall .pin { position: static; display: block; margin-top: 4px; }
-.map-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--muted); }
-.map-legend i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--c); margin-right: 5px; }
 
 .room-view { min-height: calc(100% - 70px); background-size: cover; background-position: center; }
 .desc { text-shadow: 0 1px 8px #000, 0 0 2px #000; color: #e2cfcc; font-style: italic; line-height: 1.5; margin: 0 0 6px; }
@@ -272,3 +276,16 @@ h1 span { color: var(--blood2); font-style: italic; }
 /* prologue: the invitation shows the manor outside; once the doors close, the grand stair inside */
 .title-art.inside { transform: none; animation: fade 1s;
   background-image: linear-gradient(180deg, #0b050600 52%, #0b0506 90%), url(art/rooms/hall.jpg); }
+
+/* readability: every line of text that sits on art gets a dark plate under it, not just a shadow */
+.title-inner::before { content: ''; position: absolute; inset: -30px -10px 0; z-index: -1;
+  background: radial-gradient(ellipse 70% 60% at 50% 45%, #0b0506d9, #0b050600 100%); }
+.title-inner { z-index: 0; }
+.tag { display: inline-block; background: #0b0506c7; padding: 6px 14px; border-radius: 12px; color: #d9c3bf; }
+.pro-text { background: #0b0506c2; padding: 14px 16px; border-radius: 14px; border: 1px solid #ffffff14; }
+.tap { align-self: center; background: #0b0506c7; padding: 4px 12px; border-radius: 999px; margin-top: 12px; }
+.room-view h2, .room-view h3 { width: fit-content; background: #0b0506c7; padding: 4px 12px; border-radius: 10px; }
+.room-view .desc { background: #0b0506c2; padding: 12px 14px; border-radius: 12px; }
+.suspect-view .nameplate { background: #0b0506c7; padding: 8px 14px 10px; border-radius: 14px; }
+.space-card b, .space-card small { background: #0b0506c7; padding: 2px 6px; border-radius: 6px; width: fit-content; }
+.btn.ghost { background-color: #0b0506c7; }

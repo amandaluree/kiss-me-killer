@@ -436,13 +436,12 @@
             const here = K.SUSPECTS.filter(s => S.positions[s.id] === r.id);
             return `<button class="map-room ${r.id}${S.searched[r.id] ? ' searched' : ''}${S.here === r.id ? ' you' : ''}" data-act="room" data-id="${r.id}" style="grid-area:${K.MANOR.grid[r.id]};background-image:linear-gradient(rgba(11,5,6,.82),rgba(11,5,6,.5) 45%,rgba(11,5,6,.8)),url(art/rooms/${r.id}.jpg)">
               <span class="mr-name">${r.icon} ${r.name}</span>
-              <span class="tokens">${here.map(s => `<span class="token" style="--c:${s.color}" title="${who(s.id).short}"><i>${s.sigil}</i>${faceImg(s.id, S.genders[s.id])}</span>`).join('')}</span>
+              <span class="tokens">${here.map(s => `<span class="guest" style="--c:${s.color}"><span class="token"><i>${s.sigil}</i>${faceImg(s.id, S.genders[s.id])}</span><b>${who(s.id).short}</b></span>`).join('')}</span>
               ${S.searched[r.id] ? '<small class="done" title="Searched">✓</small>' : ''}
               ${S.here === r.id ? '<em class="pin">You</em>' : ''}
             </button>`;
           }).join('')}
         </div>
-        <div class="map-legend">${K.SUSPECTS.map(s => `<span style="--c:${s.color}"><i></i>${who(s.id).short} · ${K.ROOMS.find(r => r.id === S.positions[s.id]).name}</span>`).join('')}</div>
       </section>`;
     }
 

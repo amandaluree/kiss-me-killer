@@ -1,4 +1,5 @@
 # Crops a square head-and-shoulders close-up from each portrait, for the small icons.
+# NOTE: art/faces now holds the dedicated 256px suspect icons. Running this would overwrite them with crops.
 #   powershell -ExecutionPolicy Bypass -File scripts\crop-faces.ps1
 # Reads art/suspects/<id>-<g>.jpg and writes art/faces/<id>-<g>.jpg (320 x 320).
 # Each entry is the face centre (x, y as a fraction of width / height) and the square's side (fraction of width).
