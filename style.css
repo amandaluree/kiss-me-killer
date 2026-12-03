@@ -404,3 +404,4 @@ img.ui { display: inline-block; width: 1.25em; height: 1.25em; vertical-align: -
 .flirt-pick img.ui { width: 44px; height: 44px; margin: 0; flex: none; }
 .flirt-pick b { display: block; font-size: 18px; }
 .flirt-pick small { color: var(--muted); font-size: 14px; }
+.flirt-pick.used { opacity: .55; border-style: dashed; }

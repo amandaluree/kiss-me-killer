@@ -161,6 +161,7 @@
 
   function spend() {
     S.candles--;
+    S.lastFlirt = {}; // time passes: an old line works again
     if (S.candles <= 0) { S.candles = 0; S.screen = 'dawn'; return; }
     if (S.candles % 2 === 0) drift();
   }
@@ -293,6 +294,15 @@
       const id = S.with, s = sus(id), style = el.dataset.style;
       flirtOpen = false;
       if (pendingTest(id)) return;
+      // cooldown: the same style twice in a row stops working until you change it up or a candle burns
+      S.lastFlirt = S.lastFlirt || {};
+      const stale = S.lastFlirt[id] === style;
+      S.lastFlirt[id] = style;
+      if (stale && style !== s.hates) {
+        const tired = K.FLIRT_TIRED && K.FLIRT_TIRED[id];
+        S.line = (tired ? T(tired, id) : 'You\'ve used that line on them already.') + '<div class="gain bad">no effect · try another style, or come back later</div>';
+        N.haptic('light'); save(); return render();
+      }
       const gain = style === s.likes ? 2 : style === s.hates ? 0 : 1;
       const before = S.hearts[id];
       S.hearts[id] = Math.min(5, before + gain);
@@ -471,7 +481,7 @@
           <li><b>Explore the manor.</b> Tap a room on the map to go there. Guests wander from room to room as the candles burn, so check who's where.</li>
           <li><b>Search rooms</b> for physical evidence. Evidence never lies.</li>
           <li><b>Question suspects.</b> Innocents tell the truth. <em>The killer lies</em>, and sounds exactly like everyone else.</li>
-          <li><b>Flirt</b> to earn hearts. It's free, but each suspect loves one style and hates another (their bio hints which), and the wrong one costs you. At 3♥ they'll confide a second secret.</li>
+          <li><b>Flirt</b> to earn hearts. It's free, but each suspect loves one style and hates another (their bio hints which), and the wrong one costs you. The same style twice in a row does nothing until you mix it up or time passes. At 3♥ they'll confide a second secret.</li>
           <li>Searching, questioning and secrets burn a <b>candle</b>. At dawn you must accuse.</li>
           <li>If testimony ever clears <em>every</em> weapon or <em>every</em> room, someone lied, and the liar is your killer.</li>
           <li><b>Slip away.</b> At 5♥, if they aren't angry with you, you can steal away somewhere private. It costs ${K.TRYST_COST} candles. Afterwards they'll whisper something, but the killer whispers lies.</li>
@@ -606,8 +616,8 @@
         ${flirtOpen && !pendingTest(id) ? `<div class="sheet-back" data-act="closeFlirt"></div>
           <div class="sheet flirt-sheet" role="dialog" aria-modal="true" aria-label="How do you flirt?">
             <div class="sheet-head"><h3>How do you flirt?</h3><button class="sheet-x" data-act="closeFlirt" aria-label="Close">✕</button></div>
-            <p class="muted small">Flirting is free. The style they love wins ♥♥ and calms them. The one they hate wins nothing and raises their temper.</p>
-            ${Object.entries(K.FLIRTS).map(([k, f]) => `<button class="flirt-pick" data-act="flirt" data-style="${k}">${f.icon}<span><b>${f.label}</b><small>${f.hint}</small></span></button>`).join('')}
+            <p class="muted small">Flirting is free. The style they love wins ♥♥ and calms them. The one they hate wins nothing and raises their temper. The same line twice in a row does nothing.</p>
+            ${Object.entries(K.FLIRTS).map(([k, f]) => { const used = S.lastFlirt && S.lastFlirt[id] === k; return `<button class="flirt-pick ${used ? 'used' : ''}" data-act="flirt" data-style="${k}">${f.icon}<span><b>${f.label}</b><small>${used ? 'Just used. It won\'t work twice in a row.' : f.hint}</small></span></button>`; }).join('')}
           </div>` : ''}
       </section>`;
     }
