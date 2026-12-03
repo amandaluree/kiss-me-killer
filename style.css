@@ -31,7 +31,8 @@ em { color: var(--blood2); font-style: italic; }
 .btn.ghost { background: transparent; border-color: #ffffff18; color: var(--muted); }
 .btn:disabled { opacity: .45; box-shadow: none; }
 .btn small { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
-.btn.sticky { position: sticky; bottom: 8px; margin-top: 8px; }
+.sticky-bar { position: sticky; bottom: calc(-24px - var(--safe-bot)); z-index: 6; margin: 8px -18px calc(-24px - var(--safe-bot)); padding: 32px 18px calc(16px + var(--safe-bot)); background: linear-gradient(to bottom, transparent, var(--bg) 32px); }
+.sticky-bar .btn { width: 100%; }
 .chip { padding: 6px 12px; border-radius: 999px; border: 1px solid #ffffff25; background: var(--panel); font-size: 13px; }
 
 /* toast */
@@ -135,7 +136,7 @@ h1 span { color: var(--blood2); font-style: italic; }
 .gain.bad { color: var(--muted); }
 
 /* suspect */
-.suspect-view .nameplate { text-align: center; margin-top: 4px; position: relative; z-index: 3; }
+.suspect-view .nameplate { text-align: center; margin-top: 16px; position: relative; z-index: 3; }
 .nameplate small { text-transform: uppercase; letter-spacing: .2em; font-size: 11px; color: var(--c); }
 .nameplate h2 { font-size: 30px; text-shadow: 0 2px 16px #000; }
 .hearts { color: var(--blood2); letter-spacing: 2px; } .hearts .empty { color: #ffffff30; }

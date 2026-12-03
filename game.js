@@ -337,7 +337,7 @@
             </div>`;
           }).join('')}
         </div>
-        <button class="btn primary sticky" data-act="begin">Enter the masquerade</button>
+        <div class="sticky-bar"><button class="btn primary" data-act="begin">Enter the masquerade</button></div>
       </section>`;
     }
     $screen.innerHTML = h; $screen.scrollTop = 0;
