@@ -739,6 +739,14 @@ KMK.ROOMS = [
   { id: 'tower',    name: 'Bell Tower',  icon: '🔔', desc: 'The bell that rang midnight, a long drop, a cold wind that whispers names.' },
 ];
 
+/* Floor plan of Hollowheart Manor (a 3-column grid; the Grand Hall in the middle opens onto every room).
+   Guests wander only through DOORS, one room at a time. */
+KMK.MANOR = {
+  grid: { tower: '1 / 1', chapel: '1 / 2', library: '1 / 3', crypt: '2 / 1', ballroom: '2 / 3', garden: '3 / 1 / 4 / 4' },
+  doors: { tower: ['chapel', 'crypt'], chapel: ['tower', 'library'], library: ['chapel', 'ballroom'],
+           crypt: ['tower', 'garden'], ballroom: ['library', 'garden'], garden: ['crypt', 'ballroom'] },
+};
+
 /* Clue text. Room evidence is always true. Testimony from innocents is true;
    the killer's testimony is a lie dressed up the same way. */
 KMK.CLUES = {

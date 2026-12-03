@@ -123,7 +123,21 @@
   function spend() {
     S.candles--;
     if (S.candles <= 0) { S.candles = 0; S.screen = 'dawn'; return; }
-    if (S.candles % 3 === 0) { scatter(); toast('The bell tolls. The guests drift between rooms.'); }
+    if (S.candles % 2 === 0) drift();
+  }
+
+  /* each guest may slip through a door into a neighbouring room (never mid-conversation) */
+  function drift() {
+    const count = {}; K.SUSPECTS.forEach(s => { const r = S.positions[s.id]; count[r] = (count[r] || 0) + 1; });
+    const arrivals = [];
+    K.SUSPECTS.forEach(s => {
+      if (s.id === S.with || Math.random() < .5) return;
+      const from = S.positions[s.id], to = rand(K.MANOR.doors[from].filter(r => (count[r] || 0) < 2));
+      if (!to) return;
+      count[from]--; count[to] = (count[to] || 0) + 1; S.positions[s.id] = to;
+      if (to === S.here && S.screen === 'room') arrivals.push(who(s.id).short);
+    });
+    if (arrivals.length) { toast(arrivals.join(' and ') + (arrivals.length > 1 ? ' wander in.' : ' wanders in.')); N.haptic('light'); }
   }
 
   /* ---------- clues ---------- */
@@ -359,18 +373,20 @@
     else if (scr === 'manor') {
       h = hud() + `<section class="page">
         <h2>Hollowheart Manor</h2>
-        <p class="muted">Where will you go?</p>
-        <div class="rooms">
+        <p class="muted">Tap a room to go there. Guests wander as the candles burn.</p>
+        <div class="floorplan">
+          <div class="hall${S.here ? '' : ' you'}"><span>Grand Hall</span>${S.here ? '' : '<em class="pin">You</em>'}</div>
           ${K.ROOMS.map(r => {
             const here = K.SUSPECTS.filter(s => S.positions[s.id] === r.id);
-            return `<button class="room-card ${S.searched[r.id] ? 'searched' : ''}" data-act="room" data-id="${r.id}" ${roomBg(r.id)}>
-              <span class="room-icon">${r.icon}</span>
-              <b>${r.name}</b>
-              <span class="faces">${here.map(s => `<i style="--c:${s.color}" title="${who(s.id).short}">${s.sigil}</i>`).join('')}</span>
-              ${S.searched[r.id] ? '<small class="done">searched</small>' : ''}
+            return `<button class="map-room ${r.id}${S.searched[r.id] ? ' searched' : ''}${S.here === r.id ? ' you' : ''}" data-act="room" data-id="${r.id}" style="grid-area:${K.MANOR.grid[r.id]};background-image:linear-gradient(rgba(4,8,20,.55),rgba(4,8,20,.85)),url(art/rooms/${r.id}.jpg)">
+              <span class="mr-name">${r.icon} ${r.name}</span>
+              <span class="tokens">${here.map(s => `<span class="token" style="--c:${s.color}" title="${who(s.id).short}"><i>${s.sigil}</i><img src="art/suspects/${s.id}-${S.genders[s.id]}.jpg" alt="" onerror="this.remove()"></span>`).join('')}</span>
+              ${S.searched[r.id] ? '<small class="done" title="Searched">✓</small>' : ''}
+              ${S.here === r.id ? '<em class="pin">You</em>' : ''}
             </button>`;
           }).join('')}
         </div>
+        <div class="map-legend">${K.SUSPECTS.map(s => `<span style="--c:${s.color}"><i></i>${who(s.id).short} · ${K.ROOMS.find(r => r.id === S.positions[s.id]).name}</span>`).join('')}</div>
       </section>`;
     }
 
@@ -388,7 +404,7 @@
           ${here.map(s => `<button class="here-card" data-act="talk" data-id="${s.id}" style="--c:${s.color}">
             ${portrait(s.id, 'sm')}<span><b>${who(s.id).short}</b><small>${s.role} · ${s.colorName}</small><small class="hearts">${hearts(s.id)}</small></span></button>`).join('')}
         </div>
-        <button class="btn ghost" data-act="map">← Back to the manor</button>
+        <button class="btn ghost" data-act="map">← Back to the map</button>
       </section>`;
     }
 

@@ -10,6 +10,7 @@ A dark romantasy murder mystery for iPhone (and Android), by Corvid Hill Press. 
 - **Six suspects**, each playable as **female, male or non-binary**. Names, pronouns and portraits all swap:
   Fallen Angel (Seraphine / Azrael / Ash), Outlaw (Rox / Ryker / Rook), Killer Clown (Juniper / Jasper / Jinx),
   Vampire Heir (Lucienne / Lucien / Lux), Unseelie Royal (Elowen / Caelan / Wren), Werewolf (Sloane / Silas / Sage).
+- **The manor map** is a floor plan of six rooms around the Grand Hall (`KMK.MANOR` in `data.js`). It shows where every guest is. Every 2 candles each guest may slip through a door into a neighbouring room, and you're told when one walks into yours.
 - **Search** rooms for evidence (always true). **Question** suspects: innocents tell the truth, and the killer lies convincingly.
 - **Flirt** (Sweet / Bold / Wicked). Each suspect loves one style and hates another. At 3♥ they confide a second secret.
 - 20 **candles** (actions) until dawn. The **notebook** tracks evidence vs. testimony and flags it when testimony makes the case impossible, which exposes the liar.
