@@ -1,7 +1,7 @@
 # Cloud builds for Kiss Me, Killer (codemagic.io), same setup as Swoonfolk.
 # No Mac needed: Codemagic builds iOS on its Macs and uploads to TestFlight.
 # Before the first build: create the app in App Store Connect with bundle id com.kissmekiller.app,
-# then put its Apple ID below.
+# Apple ID: 6842602862.
 
 workflows:
   ios-release:
@@ -16,7 +16,7 @@ workflows:
         distribution_type: app_store
         bundle_identifier: com.kissmekiller.app
       vars:
-        APP_STORE_APPLE_ID: 0000000000   # TODO: the app's Apple ID (App Store Connect -> App Information)
+        APP_STORE_APPLE_ID: 6842602862   # App Store Connect -> App Information -> Apple ID
     scripts:
       - name: Install
         script: npm ci

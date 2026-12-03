@@ -8,8 +8,8 @@ After changing any game file, push to GitHub. The next Codemagic build picks it 
 
 - [x] iOS project generated: bundle ID `com.kissmekiller.app`, iPhone only, portrait only, version 1.0.0
 - [x] `codemagic.yaml` with an **iOS → TestFlight** workflow
-- [ ] **1. Register the bundle ID.** developer.apple.com → Certificates, IDs & Profiles → Identifiers → **+** → App IDs → App. Description "Kiss Me Killer", explicit Bundle ID `com.kissmekiller.app`. No capabilities needed yet.
-- [ ] **2. Create the app in App Store Connect.** Apps → **+** → New App: iOS, name **Kiss Me, Killer**, language English, bundle ID `com.kissmekiller.app`, SKU `kissmekiller`, full access.
+- [x] **1. Register the bundle ID.** developer.apple.com → Certificates, IDs & Profiles → Identifiers → **+** → App IDs → App. Description "Kiss Me Killer", explicit Bundle ID `com.kissmekiller.app`. No capabilities needed yet.
+- [x] **2. Create the app in App Store Connect.** Apps → **+** → New App: iOS, name **Kiss Me, Killer**, language English, bundle ID `com.kissmekiller.app`, SKU `kissmekiller`, full access.
   - App names are unique across the whole App Store. If it's taken, try **Kiss Me, Killer: Masquerade** or **Kiss Me Killer: Murder Mystery**. Only the store name changes; the name on the home screen stays "Kiss Me, Killer".
   - Then open App Information and copy the **Apple ID** (a 10-digit number) into `APP_STORE_APPLE_ID` in `codemagic.yaml` (or send it to Claude).
 - [ ] **3. Add the repo in Codemagic.** Sign in with GitHub. If `kiss-me-killer` isn't listed, give the Codemagic GitHub app access to it (GitHub → Settings → Applications → Codemagic → Configure → Repository access). Then **Add application** → `kiss-me-killer` → it finds `codemagic.yaml` on its own.
@@ -29,8 +29,9 @@ After changing any game file, push to GitHub. The next Codemagic build picks it 
 | Field | Value |
 |---|---|
 | Name | Kiss Me, Killer |
+| Apple ID | `6842602862` |
 | Bundle ID | `com.kissmekiller.app` |
-| SKU | `kissmekiller` |
+| SKU | `com.kissmekiller.app` |
 | Subtitle (30 max) | A Dark Romance Murder Mystery |
 | Category | Games → Adventure (secondary: Games → Role Playing) |
 | Keywords (100 max) | `murder mystery,romance,detective,whodunit,dating,vampire,fae,werewolf,dark fantasy,deduction,LGBTQ` |
