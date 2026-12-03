@@ -43,10 +43,12 @@ em { color: var(--red-text); font-style: italic; }
 
 /* title */
 .title-screen, .prologue { position: relative; min-height: 100%; display: flex; flex-direction: column; justify-content: flex-end; }
-.title-art { position: absolute; inset: 0;
-  background: linear-gradient(180deg, #0b050600 22%, #0b0506d9 46%, #0b0506 62%), url(art/title.jpg) center/cover,
+/* the whole picture at full width from the top, fading out only where the title sits */
+.title-art { position: absolute; top: 0; left: 0; right: 0; aspect-ratio: 2 / 3; transform: translateY(-10%);
+  background: linear-gradient(180deg, #0b050600 60%, #0b0506 93%), url(art/title.jpg) top center / 100% auto no-repeat,
     radial-gradient(circle at 50% 28%, #e0283a 0 60px, #a3121f88 61px, transparent 150px),
     radial-gradient(120% 70% at 50% 20%, #4a0a14, #0b0506 70%); }
+@media (max-height: 720px) { .title-art { transform: translateY(-24%); background-image: linear-gradient(180deg, #0b050600 58%, #0b0506d0 72%, #0b0506 86%), url(art/title.jpg); } }
 .title-inner { position: relative; padding: 0 26px calc(40px + var(--safe-bot)); text-align: center; }
 .kicker { text-shadow: 0 1px 8px #000; text-transform: uppercase; letter-spacing: .3em; font-size: 12px; color: var(--gold); margin: 0 0 8px; }
 h1 { font-size: 56px; line-height: .95; text-shadow: 0 4px 30px #000; }
