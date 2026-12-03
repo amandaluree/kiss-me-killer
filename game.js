@@ -110,6 +110,11 @@
     const l = look || (S && S.player ? S.player.look : player.look) || (playerPr() + '1');
     return `<div class="portrait ${cls || 'sm'} you-face"><span class="sigil you-sigil">${ui('mask')}</span><img src="art/player/${l}.jpg" alt="" onerror="this.remove()"></div>`;
   }
+  /* you, on the map: a token like the guests', with "You" in place of a name */
+  function youToken() {
+    const l = (S && S.player ? S.player.look : player.look) || (playerPr() + '1');
+    return `<span class="guest you-token" style="--c:var(--you)"><span class="token"><img src="art/player/${l}.jpg" alt=""></span><b>You</b></span>`;
+  }
   /* small spaces use a close-up of the face (art/faces), falling back to the full portrait */
   /* a suspect's painted icon in a ring of their colour, for lists and notes */
   const miniFace = (id, size = '') => `<span class="mini-face ${size}" style="--c:${sus(id).color}">${faceImg(id, (S ? S.genders : genders)[id])}</span>`;
@@ -561,14 +566,13 @@
         <h2>Hollowheart Manor</h2>
         <p class="muted">Tap a room to go there. Guests wander as the candles burn.</p>
         <div class="floorplan">
-          <div class="hall${S.here ? '' : ' you'}" style="background-image:linear-gradient(rgba(11,5,6,.45),rgba(11,5,6,.7)),url(art/rooms/hall.jpg)"><span>Grand Hall</span>${S.here ? '' : '<em class="pin">You</em>'}</div>
+          <div class="hall${S.here ? '' : ' you'}" style="background-image:linear-gradient(rgba(11,5,6,.45),rgba(11,5,6,.7)),url(art/rooms/hall.jpg)"><span>Grand Hall</span>${S.here ? '' : `<span class="tokens">${youToken()}</span>`}</div>
           ${K.ROOMS.map(r => {
             const here = K.SUSPECTS.filter(s => S.positions[s.id] === r.id);
             return `<button class="map-room ${r.id}${S.searched[r.id] ? ' searched' : ''}${S.here === r.id ? ' you' : ''}" data-act="room" data-id="${r.id}" style="grid-area:${K.MANOR.grid[r.id]};background-image:linear-gradient(rgba(11,5,6,.82),rgba(11,5,6,.5) 45%,rgba(11,5,6,.8)),url(art/rooms/${r.id}.jpg)">
               <span class="mr-name">${ico('room', r)}${r.name}</span>
-              <span class="tokens">${here.map(s => `<span class="guest" style="--c:${s.color}"><span class="token"><i>${s.sigil}</i>${faceImg(s.id, S.genders[s.id])}</span><b>${who(s.id).short}</b></span>`).join('')}</span>
+              <span class="tokens">${S.here === r.id ? youToken() : ''}${here.map(s => `<span class="guest" style="--c:${s.color}"><span class="token"><i>${s.sigil}</i>${faceImg(s.id, S.genders[s.id])}</span><b>${who(s.id).short}</b></span>`).join('')}</span>
               ${S.searched[r.id] ? '<small class="done" title="Searched">✓</small>' : ''}
-              ${S.here === r.id ? '<em class="pin">You</em>' : ''}
             </button>`;
           }).join('')}
         </div>

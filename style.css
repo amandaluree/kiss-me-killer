@@ -405,3 +405,6 @@ img.ui { display: inline-block; width: 1.25em; height: 1.25em; vertical-align: -
 .flirt-pick b { display: block; font-size: 18px; }
 .flirt-pick small { color: var(--muted); font-size: 14px; }
 .flirt-pick.used { opacity: .55; border-style: dashed; }
+.guest.you-token b { background: var(--you); color: #08101f; font-weight: 700; }
+.guest.you-token .token { box-shadow: 0 0 10px #5a9cff88; }
+.floorplan .hall .tokens { margin-top: 6px; }
