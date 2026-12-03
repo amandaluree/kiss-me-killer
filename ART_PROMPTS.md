@@ -21,6 +21,7 @@ Save whatever ChatGPT gives you (PNG is fine). To shrink new art for the app, ru
 | Intimacy spaces (6) | Tall 2:3 (1024 × 1536) | JPG in `art/spaces/` |
 | Your look (9) ✅ done | Square (1024 × 1024) | JPG in `art/player/` |
 | Weapon and room icons (12) | Square (512 × 512 or bigger) | PNG; converted into `art/icons/` |
+| UI icons (18) | Square (512 × 512 or bigger), transparent | PNG; converted into `art/ui/` |
 | App icon (1) | Square (1024 × 1024) | PNG at `resources/icon.png` |
 
 ---
@@ -243,6 +244,72 @@ Start a new chat with the first prompt, then send the rest one at a time.
 > Same style and background, with gold accents: a large bronze bell hanging from a wooden beam.
 
 To add them, save the PNGs in one folder and send them to Claude. They go into `art/icons/`.
+
+## UI icons
+
+Eighteen small icons for the buttons and status bar, in place of the remaining emoji. They show **tiny** (18–32px), so each is one bold object with thick lines and no fine detail.
+
+- **Transparent background**, so they sit on any button. If ChatGPT gives you a checkerboard or white instead, reply: **"Put it on a solid pure black background instead."** Claude can cut black out.
+- Cream ink (#f3e6cf) with **one accent color** per icon, as listed.
+- Every icon the same size in the frame, centered, with a little empty margin.
+
+Start a new chat with the first prompt, then send the rest one at a time.
+
+**`ui-manor.png`** (top nav: Manor)
+> Square UI icon in bold flat ink style, thick cream (#f3e6cf) linework with blood-red (#a3121f) accents, transparent background: a small gothic manor house with two pointed towers and one lit window. One bold simple shape, readable at 20 pixels. Centered, no text.
+
+**`ui-notes.png`** (top nav: Notes)
+> Same style: a closed leather notebook with a ribbon bookmark hanging out, a small red wax seal on the cover.
+
+**`ui-accuse.png`** (top nav: Accuse)
+> Same style: a dagger stabbed point-down through a playing card, blood-red drop on the blade.
+
+**`ui-candle.png`** (the countdown to dawn, and every action's cost)
+> Same style, with a gold flame: a single dripping candle with a bright flame. Tall, slim, very readable.
+
+**`ui-heart.png`** (a heart earned)
+> Same style, filled solid blood red: a heart shape with a small thorn curling from the top.
+
+**`ui-heart-empty.png`** (a heart not earned yet)
+> Same style: the same heart, outline only, cream lines, no fill.
+
+**`ui-knife.png`** (temper and warnings)
+> Same style: a small curved knife, blade glinting red.
+
+**`ui-sweet.png`** (flirt: Sweet)
+> Same style, with soft pink (#f2a7bb) accents: a single pink rose bud, petals just opening.
+
+**`ui-bold.png`** (flirt: Bold)
+> Same style, with ember orange (#ff7a2f) accents: a tall flame licking upward.
+
+**`ui-wicked.png`** (flirt: Wicked)
+> Same style, with violet (#8b5cf6) accents: a pair of lips with a small fang, smirking.
+
+**`ui-question.png`** (Question)
+> Same style: a quill pen with a drop of ink forming a question mark.
+
+**`ui-lock.png`** (locked actions)
+> Same style: an old iron padlock with a heart-shaped keyhole.
+
+**`ui-key.png`** (Ask for a secret)
+> Same style, with gold accents: an ornate skeleton key with a heart-shaped bow.
+
+**`ui-moon.png`** (Slip away together)
+> Same style, with blood-red accents: a crescent moon with a single star.
+
+**`ui-search.png`** (search a room)
+> Same style: a brass magnifying glass with a red glint on the lens.
+
+**`ui-dawn.png`** (dawn, time's up)
+> Same style, with gold accents: half a sun rising over a flat horizon line, short rays.
+
+**`ui-warning.png`** (a contradiction in your notes)
+> Same style: a red wax seal cracked down the middle.
+
+**`ui-mask.png`** (you, on the map)
+> Same style, with blue (#5a9cff) accents: a masquerade mask on a stick.
+
+Optional: the suspects' small map badges (🪶 🏍️ 🎈 🦇 🌙 🐺) could get the same treatment later. Their faces already show on the map, so these matter least.
 
 ## App icon
 
