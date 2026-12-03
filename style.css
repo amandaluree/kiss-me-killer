@@ -366,3 +366,17 @@ h1 span { color: var(--blood2); font-style: italic; }
 .mini-face.tiny { width: 22px; height: 22px; border-width: 1.5px; margin: 0 5px 0 0; vertical-align: -6px; }
 .ico.tiny { width: 22px; height: 22px; border-radius: 5px; margin-right: 5px; vertical-align: -6px; }
 .nb small .mini-face.tiny { margin: 0 0 0 3px; }
+
+/* the Black Book */
+.book h3 { display: flex; justify-content: space-between; align-items: baseline; margin-top: 22px; }
+.book h3 small { color: var(--muted); font-size: 13px; font-weight: 400; }
+.book-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 8px 0 4px; }
+.book-page { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px; border-radius: 12px; background: #0b0506c7; border: 1px solid color-mix(in srgb, var(--c) 60%, transparent); color: inherit; font: inherit; cursor: pointer; }
+.book-page img { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; border: 2px solid var(--c); }
+.book-page b { font-size: 13px; font-weight: 600; }
+.book-page.locked { cursor: default; border-color: #ffffff14; }
+.book-page.locked img { filter: grayscale(1) brightness(.18) blur(1px); border-color: #ffffff22; }
+.book-page.locked b { color: var(--muted); letter-spacing: .2em; }
+.book-read .portrait.lg { margin: 0 auto 8px; }
+.book-note { margin: 16px 0 4px; padding: 10px 12px; border-radius: 10px; background: #0b0506e6; border: 1px solid #c9a24a88; font-size: 14px; }
+.book-note small { display: block; color: #d9b45a; letter-spacing: .15em; text-transform: uppercase; font-size: 11px; margin-bottom: 3px; }

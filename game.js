@@ -24,6 +24,25 @@
     const g = {}; K.SUSPECTS.forEach(s => g[s.id] = rand(['m', 'f', 'nb'])); return g;
   }
   function saveGenders() { localStorage.setItem(GENDERS, JSON.stringify(genders)); }
+
+  /* ---------- the Black Book: chapters you've unlocked, kept across games ----------
+     key = kind:suspect:gender. A page stores the text as you read it, so it reads back the same. */
+  const BOOK = 'kmk-book-v1';
+  const BOOK_KINDS = [
+    { kind: 'tryst', label: 'Stolen nights', hint: 'Reach ♥♥♥♥♥, then take them to the place they love most.' },
+    { kind: 'love', label: 'Happy endings', hint: 'Solve the case with ♥♥♥♥ or more on an innocent.' },
+    { kind: 'death', label: 'Last dances', hint: 'Push them too far.' },
+  ];
+  function loadBook() { try { return JSON.parse(localStorage.getItem(BOOK)) || {}; } catch (e) { return {}; } }
+  /* true if this is a new page (or a better version of one: a full chapter beats a stolen hour) */
+  function unlockPage(key, page) {
+    const b = loadBook(), old = b[key];
+    if (old && (old.rank || 0) >= (page.rank || 0)) return false;
+    b[key] = Object.assign({ at: Date.now() }, page);
+    try { localStorage.setItem(BOOK, JSON.stringify(b)); } catch (e) { return false; }
+    return true;
+  }
+  const newPageNote = () => '<div class="book-note"><small>The Black Book</small>A new page has been written. Read it again any time from the title screen.</div>';
   function save() { if (S) localStorage.setItem(SAVE, JSON.stringify(S)); }
   function loadSave() { try { return JSON.parse(localStorage.getItem(SAVE)); } catch (e) { return null; } }
 
@@ -326,10 +345,13 @@
         paras = fav ? [T(t.scene, id)] : [T(t.elsewhere, id).replace('{space}', sp.name.replace(/^The /, '').toLowerCase()), fill(sp.scene, id)];
       }
       const cl = pillowTalk(id, isKiller); addClue(cl);
+      const fresh = unlockPage(`tryst:${id}:${S.genders[id]}`, { kind: 'tryst', id, g: S.genders[id], rank: fav && ch ? 2 : 1, space: sp.id,
+        title, paras, after: T(t.after, id) });
       S.line = `<img class="space-hero" src="art/spaces/${sp.id}.jpg" alt="" onerror="this.remove()"><p class="kicker">${sp.icon} ${sp.name}</p><h2>${title}</h2>`
         + paras.map(p => `<p>${p}</p>`).join('')
         + '<div class="fade-black"><span>❦</span></div>'
-        + `<div class="afterglow"><small>Afterwards</small>${T(isKiller ? t.afterKiller : t.after, id)}<div class="line">${cl.text}</div></div>`;
+        + `<div class="afterglow"><small>Afterwards</small>${T(isKiller ? t.afterKiller : t.after, id)}<div class="line">${cl.text}</div></div>`
+        + (fresh ? newPageNote() : '');
       S.screen = 'trystScene'; N.haptic('heavy');
       for (let i = 0; i < K.TRYST_COST; i++) spend();
       if (S.screen === 'dawn') S.screen = 'trystScene';
@@ -369,7 +391,7 @@
   }
 
   /* ---------- screens ---------- */
-  let menuScreen = 'title';
+  let menuScreen = 'title', bookKey = null;
 
   function hud() {
     const pct = S.candles / K.CANDLES;
@@ -397,9 +419,38 @@
           <div class="stack">
             ${saved && saved.screen !== 'ending' ? '<button class="btn primary" data-act="continue">Continue the night</button>' : ''}
             <button class="btn ${saved && saved.screen !== 'ending' ? '' : 'primary'}" data-act="newCase">New mystery</button>
+            <button class="btn ghost" data-act="book">📖 The Black Book${Object.keys(loadBook()).length ? ` · ${Object.keys(loadBook()).length}` : ''}</button>
             <button class="btn ghost" data-act="howto">How to play</button>
           </div>
         </div>
+      </section>`;
+    } else if (menuScreen === 'book') {
+      const b = loadBook(), total = BOOK_KINDS.length * K.SUSPECTS.length * 3, have = Object.keys(b).length;
+      h = `<section class="page book">
+        <p class="kicker">Kept under lock and key</p>
+        <h2>The Black Book</h2>
+        <p class="muted">Every chapter you've lived through, to read again. <b>${have} of ${total}</b> pages written.</p>
+        ${BOOK_KINDS.map(k => `<h3>${k.label} <small>${K.SUSPECTS.reduce((n, s) => n + ['f', 'm', 'nb'].filter(g => b[`${k.kind}:${s.id}:${g}`]).length, 0)} / ${K.SUSPECTS.length * 3}</small></h3>
+          <p class="muted small">${k.hint}</p>
+          <div class="book-grid">${K.SUSPECTS.map(s => ['f', 'm', 'nb'].map(g => {
+            const key = `${k.kind}:${s.id}:${g}`, p = b[key], name = s.variants[g].short || s.variants[g].name;
+            return p ? `<button class="book-page" data-act="readPage" data-key="${key}" style="--c:${s.color}">${faceImg(s.id, g)}<b>${name}</b></button>`
+              : `<div class="book-page locked" style="--c:${s.color}" aria-label="Locked page">${faceImg(s.id, g)}<b>???</b></div>`;
+          }).join('')).join('')}</div>`).join('')}
+        <button class="btn ghost" data-act="title">Back</button>
+      </section>`;
+    } else if (menuScreen === 'page') {
+      const p = loadBook()[bookKey], s = p && sus(p.id);
+      if (!p) { menuScreen = 'book'; return renderMenu(); }
+      const kind = BOOK_KINDS.find(k => k.kind === p.kind), name = s.variants[p.g].name;
+      h = `<section class="page book-read ${p.kind}" style="--c:${s.color}">
+        ${p.space ? `<img class="space-hero" src="art/spaces/${p.space}.jpg" alt="" onerror="this.remove()">` : `<div class="portrait lg" style="--c:${s.color}"><img src="art/suspects/${p.id}-${p.g}.jpg" alt="" onerror="this.remove()"></div>`}
+        <p class="kicker">${kind.label} · ${name}</p>
+        <h2>${p.title}</h2>
+        <div class="death-chapter">${p.paras.map(x => `<p>${x}</p>`).join('')}</div>
+        ${p.after ? `<div class="${p.kind === 'death' ? 'fade-red' : 'fade-black'}" aria-hidden="true"><span>❦</span></div>
+          <div class="afterglow ${p.kind === 'death' ? 'dawn-after' : ''}"><small>Afterwards</small>${p.after}</div>` : ''}
+        <button class="btn primary" data-act="book">Back to the Black Book</button>
       </section>`;
     } else if (menuScreen === 'howto') {
       h = `<section class="page">
@@ -416,6 +467,7 @@
           <li>Solve it with 4♥ or more on an innocent, and you leave together.</li>
           <li><b>Watch their temper.</b> The gauge under their hearts shows how angry they are. Flirting in a style they hate, or giving the wrong answer when they question you back, makes it worse. Push too far and they'll kill you. A flirt they love or an answer they like calms them down. Some fuses are shorter than others.</li>
           <li><b>They ask questions too.</b> When you question someone or ask for a secret, they may turn it around on you. The right answer wins a heart.</li>
+          <li><b>The Black Book.</b> Every stolen night, happy ending and death you live through is written down. Read them again from the title screen. There are 54 pages to find.</li>
         </ol>
         <button class="btn primary" data-act="title">Back</button>
       </section>`;
@@ -616,11 +668,12 @@
     else if (scr === 'ending') {
       const e = S.ending, sol = S.solution, k = sol.suspect, ks = sus(k);
       const solTxt = `${who(k).name}, with the ${byId(K.WEAPONS, sol.weapon).name}, in the ${byId(K.ROOMS, sol.room).name}.`;
-      let title, body;
+      let title, body, fresh = false;
       if (e.dead) {
         const by = e.by, real = by === k;
         const d = K.DANGER[by].death;
         title = d ? T(d.title, by) : 'You didn\'t survive the night';
+        if (d) fresh = unlockPage(`death:${by}:${S.genders[by]}`, { kind: 'death', id: by, g: S.genders[by], title, paras: T(d.scene, by).split(/\n\n+/), after: T(d.after, by) });
         body = `<p class="muted">You pushed ${who(by).short} too far.</p>${portrait(by, 'lg')}`
           + (d ? `<div class="death-chapter">${T(d.scene, by).split(/\n\n+/).map(p => `<p>${p}</p>`).join('')}</div>
               <div class="fade-red" aria-hidden="true"><span>❦</span></div>
@@ -632,6 +685,7 @@
         if (e.love) {
           title = 'A love that survived the night';
           body += `<div class="pair big">${playerFace('lg')}${portrait(e.love, 'lg')}</div><div class="line romance">${T(sus(e.love).romance, e.love)}</div>`;
+          fresh = unlockPage(`love:${e.love}:${S.genders[e.love]}`, { kind: 'love', id: e.love, g: S.genders[e.love], title: 'A Love That Survived the Night', paras: [T(sus(e.love).romance, e.love)] });
           if (S.tryst && S.tryst[e.love]) body += `<div class="line">Neither of you ever tells anyone about ${byId(K.SPACES, S.tryst[e.love]).name.replace(/^The /, 'the ')}. Neither of you ever forgets it.</div>`;
         } else if (e.lovedKiller) {
           title = 'Justice, alone';
@@ -649,8 +703,10 @@
         <h2>${title}</h2>
         ${body}
         <p class="muted small">${e.win && !e.dead ? 'The truth: ' + solTxt : ''}</p>
+        ${fresh ? newPageNote() : ''}
         <button class="btn primary" data-act="again">New mystery, same suspects</button>
         <button class="btn ghost" data-act="newCase">Recast the suspects</button>
+        <button class="btn ghost" data-act="book">📖 The Black Book</button>
       </section>`;
       localStorage.removeItem(SAVE);
     }
@@ -706,6 +762,8 @@
     saveGenders(); menuScreen = 'cast'; renderMenu();
   };
   A.howto = () => { S = null; menuScreen = 'howto'; renderMenu(); };
+  A.book = () => { S = null; menuScreen = 'book'; renderMenu(); };
+  A.readPage = el => { bookKey = el.dataset.key; menuScreen = 'page'; renderMenu(); };
   A.gender = el => { genders[el.dataset.id] = el.dataset.g; saveGenders(); N.haptic('light'); renderMenu(); };
   A.shuffleCast = () => { K.SUSPECTS.forEach(s => genders[s.id] = rand(['m', 'f', 'nb'])); saveGenders(); renderMenu(); };
   A.allCast = el => { K.SUSPECTS.forEach(s => genders[s.id] = el.dataset.g); saveGenders(); renderMenu(); };
