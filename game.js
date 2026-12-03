@@ -17,7 +17,25 @@
   let S = null; // game state
   let sheet = null; // which accusation choice sheet is open: 'suspect' | 'weapon' | 'room'
   let flirtOpen = false; // the flirt-style sheet on a suspect's screen
+  let cardAt = null; // which conversation card is showing (null = the newest)
+  let armed = null; // an answer tapped once: tap it again to say it
+  let lastView = '', revealCard = false;
   let genders = loadGenders();
+
+  /* ---------- how each suspect feels about you: 0 (they kill you) to 100 (yours), 50 to start ---------- */
+  const M = {
+    start: 50, confide: 70, love: 80, tryst: 100,
+    soft: 70,                     // above this, flirting alone moves them less: the rest is earned
+    liked: 6, likedHigh: 3, neutral: 3, neutralHigh: 1, hated: 12,
+    right: 10, wrong: 15,         // answering when they question you back
+    deepTest: 85,                 // crossing this, they ask you something serious
+    killer: 1.5,                  // the killer's losses hit harder: a shorter fuse
+    danger: 30,                   // below this, they're dangerous
+  };
+  const ARC_AT = { 1: 60, 3: 80, 5: 100 }; // story beats as they open up
+  const STAGES = [[100, 'Yours'], [85, 'Smitten'], [70, 'Warm'], [55, 'Curious'], [45, 'Neutral'], [30, 'Wary'], [15, 'Hostile'], [0, 'Murderous']];
+  const stage = v => STAGES.find(([at]) => v >= at)[1];
+  const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
   let player = loadPlayer();
 
   function loadGenders() {
@@ -30,9 +48,9 @@
      key = kind:suspect:gender. A page stores the text as you read it, so it reads back the same. */
   const BOOK = 'kmk-book-v1';
   const BOOK_KINDS = [
-    { kind: 'tryst', label: 'Stolen nights', hint: 'Reach ♥♥♥♥♥, then take them to the place they love most.' },
-    { kind: 'love', label: 'Happy endings', hint: 'Solve the case with ♥♥♥♥ or more on an innocent.' },
-    { kind: 'death', label: 'Last dances', hint: 'Push them too far.' },
+    { kind: 'tryst', label: 'Stolen nights', hint: 'Win their heart all the way to 100, then take them to the place they love most.' },
+    { kind: 'love', label: 'Happy endings', hint: 'Solve the case with an innocent at 80 or more.' },
+    { kind: 'death', label: 'Last dances', hint: 'Push them all the way down to 0.' },
   ];
   function loadBook() { try { return JSON.parse(localStorage.getItem(BOOK)) || {}; } catch (e) { return {}; } }
   /* true if this is a new page (or a better version of one: a full chapter beats a stolen hour) */
@@ -45,7 +63,19 @@
   }
   const newPageNote = () => '<div class="book-note"><small>The Black Book</small>A new page has been written. Read it again any time from the title screen.</div>';
   function save() { if (S) localStorage.setItem(SAVE, JSON.stringify(S)); }
-  function loadSave() { try { return JSON.parse(localStorage.getItem(SAVE)); } catch (e) { return null; } }
+  function loadSave() { try { const s = JSON.parse(localStorage.getItem(SAVE)); return s && migrate(s); } catch (e) { return null; } }
+  /* saves from before the 0–100 meter: hearts and temper become one number */
+  function migrate(s) {
+    if ((s.v || 1) < 2) {
+      s.meter = {};
+      K.SUSPECTS.forEach(q => s.meter[q.id] = clamp(M.start + ((s.hearts || {})[q.id] || 0) * 10 - ((s.anger || {})[q.id] || 0) * M.wrong, 1, 100));
+      delete s.hearts; delete s.anger;
+      s.logs = {}; if (s.with && s.line) s.logs[s.with] = [s.line];
+      s.v = 2;
+    }
+    s.logs = s.logs || {};
+    return s;
+  }
 
   function who(id) {
     const s = sus(id), g = (S ? S.genders : genders)[id];
@@ -146,10 +176,10 @@
     // the killer lies: they "clear" the real weapon and the real room
     susCards[solution.suspect] = shuffle([{ kind: 'weapon', id: solution.weapon }, { kind: 'room', id: solution.room }]);
 
-    const hearts = {}; K.SUSPECTS.forEach(s => hearts[s.id] = 0);
+    const meter = {}; K.SUSPECTS.forEach(s => meter[s.id] = M.start);
     S = {
-      v: 1, genders: Object.assign({}, genders), player: Object.assign({}, player), solution, roomCards, susCards,
-      candles: K.CANDLES, searched: {}, questioned: {}, confided: {}, hearts, anger: {}, tryst: {},
+      v: 2, genders: Object.assign({}, genders), player: Object.assign({}, player), solution, roomCards, susCards,
+      candles: K.CANDLES, searched: {}, questioned: {}, confided: {}, meter, logs: {}, tryst: {},
       clues: [], marks: {}, positions: {}, here: null, with: null, line: null, screen: 'prologue', page: 0, ending: null,
     };
     scatter();
@@ -207,9 +237,9 @@
     const text = fill(tpl, null, Object.assign({ weapon: c.kind === 'weapon' ? itemName(c) : '', room2: c.kind === 'room' ? itemName(c) : '' }, otherTokens(c)));
     return { kind: c.kind, id: c.id, src: 'sus:' + susId, evidence: false, text };
   }
-  /* trysts: five hearts, no temper, enough night left, once per suspect */
+  /* trysts: their heart at 100, enough night left, once per suspect */
   function canTryst(id) {
-    return K.TRYST && K.TRYST[id] && S.hearts[id] >= 5 && !(S.anger && S.anger[id]) && !(S.tryst && S.tryst[id]) && S.candles > K.TRYST_COST;
+    return K.TRYST && K.TRYST[id] && S.meter[id] >= M.tryst && !(S.tryst && S.tryst[id]) && S.candles > K.TRYST_COST;
   }
   /* what they whisper afterwards: innocents share something true; the killer repeats a lie */
   function pillowTalk(id, isKiller) {
@@ -232,31 +262,31 @@
     return { st: 'open', by: [] };
   }
 
-  /* ---------- temper ---------- */
-  const fuseOf = id => id === S.solution.suspect ? K.FUSE.killer : K.FUSE.innocent;
-  /* one strike: true if that was the last one (the ending is already set) */
-  function provoke(id) {
-    S.anger = S.anger || {};
-    S.anger[id] = (S.anger[id] || 0) + 1;
-    if (S.anger[id] < fuseOf(id)) return false;
+  /* ---------- the meter ---------- */
+  const hurts = (id, n) => -Math.round(n * (id === S.solution.suspect ? M.killer : 1)); // the killer has the shorter fuse
+  /* move how they feel about you; true if that hit 0 and they killed you (the ending is already set) */
+  function shift(id, d) {
+    S.meter[id] = clamp(S.meter[id] + d, 0, 100);
+    if (S.meter[id] > 0) return false;
     S.test = null;
     S.ending = { dead: true, by: id, win: false, right: 0 };
     S.screen = 'ending'; N.haptic('heavy'); save();
     return true;
   }
-  function soothe(id) { if (S.anger && S.anger[id]) S.anger[id]--; }
-  const warnLevel = id => fuseOf(id) - S.anger[id] <= 1 ? 2 : 1; // the last strike before they snap gets the final warning
+  /* final warning: one more flirt they hate would finish it */
+  const warnLevel = id => S.meter[id] <= -hurts(id, M.hated) ? 2 : 1;
   const warnBeat = (id, text) => { const l = warnLevel(id); return `<div class="warn-beat lvl${l}"><small>${l === 2 ? '🔪 Final warning' : '🔪 Warning'}</small>${text}</div>`; };
-  /* story beats: each suspect opens up a little more at 1, 3 and 5 hearts */
+  const change = d => `<div class="gain ${d > 0 ? '' : 'bad'}">${d > 0 ? `♥ +${d}` : d < 0 ? `🔪 −${-d}` : 'no change'}</div>`;
+  /* story beats: each suspect opens up a little more as their heart warms */
   function beats(id, before) {
     const s = sus(id); let out = '';
-    for (const t of [1, 3, 5]) if (s.arc && s.arc[t] && before < t && S.hearts[id] >= t) out += `<div class="beat"><small>${'♥'.repeat(t)}</small>${T(s.arc[t], id)}</div>`;
+    for (const t of [1, 3, 5]) if (s.arc && s.arc[t] && before < ARC_AT[t] && S.meter[id] >= ARC_AT[t]) out += `<div class="beat"><small>♥ ${stage(ARC_AT[t])}</small>${T(s.arc[t], id)}</div>`;
     return out;
   }
-  /* the always-visible temper gauge: three notches, whatever their fuse */
-  function temper(id) {
-    const a = (S.anger && S.anger[id]) || 0, word = ['Calm', 'Irritated', 'Seething', 'Seething'][Math.min(a, 3)];
-    return `<span class="temper t${Math.min(a, 3)}" title="Temper" aria-label="Temper: ${word}"><small>Temper</small><span class="notches">${[0, 1, 2].map(i => `<i class="${i < a ? 'on' : ''}"></i>`).join('')}</span><b>${word}</b></span>`;
+  /* the conversation with a suspect is a stack of cards you can page back through, but never change */
+  function addCard(id, html) {
+    (S.logs[id] = S.logs[id] || []).push(html);
+    cardAt = null; revealCard = true;
   }
   /* turning the tables: after questions and secrets they ask you something back */
   function startTest(id) {
@@ -275,6 +305,7 @@
     continue() { S = loadSave(); if (S) render(); },
     begin() { newGame(); render(); },
     nextPage() { S.page++; if (S.page >= K.PROLOGUE.length) S.screen = 'manor'; save(); render(); },
+    prevPage() { if (S.page > 0) S.page--; save(); render(); },
     map() { S.screen = 'manor'; S.with = null; S.line = null; save(); render(); },
     room(el) { S.here = el.dataset.id; S.screen = 'room'; S.line = null; save(); render(); },
     search() {
@@ -285,16 +316,22 @@
       addClue(cl); S.line = cl.text; N.haptic('medium');
       spend(); save(); render();
     },
-    talk(el) { S.with = el.dataset.id; S.screen = 'suspect'; S.line = T(sus(S.with).greet, S.with); save(); render(); },
+    talk(el) {
+      S.with = el.dataset.id; S.screen = 'suspect'; S.line = null; cardAt = null;
+      if (!(S.logs[S.with] || []).length) addCard(S.with, T(sus(S.with).greet, S.with));
+      save(); render();
+    },
     question() {
       const id = S.with; if (S.questioned[id] || pendingTest(id)) return;
       S.questioned[id] = true;
       const cl = clueFromSuspect(id, S.susCards[id][0]);
       addClue(cl);
-      S.line = T(sus(id).question, id) + '<br><br>' + cl.text;
+      addCard(id, T(sus(id).question, id) + '<br><br>' + cl.text);
       startTest(id);
       spend(); save(); render();
     },
+    cardPrev() { const n = (S.logs[S.with] || []).length; cardAt = Math.max(0, (cardAt ?? n - 1) - 1); render(); },
+    cardNext() { const n = (S.logs[S.with] || []).length; cardAt = Math.min(n - 1, (cardAt ?? n - 1) + 1); if (cardAt === n - 1) cardAt = null; render(); },
     flirt(el) {
       const id = S.with, s = sus(id), style = el.dataset.style;
       flirtOpen = false;
@@ -305,47 +342,50 @@
       S.lastFlirt[id] = style;
       if (stale && style !== s.hates) {
         const tired = K.FLIRT_TIRED && K.FLIRT_TIRED[id];
-        S.line = (tired ? T(tired, id) : 'You\'ve used that line on them already.') + '<div class="gain bad">no effect · try another style, or come back later</div>';
+        addCard(id, (tired ? T(tired, id) : 'You had used that line on them already.') + '<div class="gain bad">no change · try another style, or come back later</div>');
         N.haptic('light'); save(); return render();
       }
-      const gain = style === s.likes ? 2 : style === s.hates ? 0 : 1;
-      const before = S.hearts[id];
-      S.hearts[id] = Math.min(5, before + gain);
-      // danger: the hated style raises their temper; the style they love calms it
-      if (style === s.hates) { if (provoke(id)) return render(); }
-      else if (style === s.likes) soothe(id);
-      // the more they like you, the further the flirt goes
-      const tier = before >= 4 ? 2 : before >= 2 ? 1 : 0, more = K.FLIRT_MORE && K.FLIRT_MORE[id] && K.FLIRT_MORE[id][style] && K.FLIRT_MORE[id][style][tier];
-      S.line = T(more || s.flirt[style], id) + `<div class="gain ${gain ? '' : 'bad'}">${gain ? '+' + '♥'.repeat(gain) : 'no effect'}</div>`;
-      S.line += beats(id, before);
-      if (style === s.hates) S.line += warnBeat(id, T(K.DANGER[id].warn[warnLevel(id)], id));
-      N.haptic(gain === 2 ? 'heavy' : style === s.hates ? 'heavy' : 'light');
-      save(); render(); // flirting is free: the price is their temper
+      const before = S.meter[id], high = before >= M.soft;
+      // flirting is free: the style they love warms them, the one they hate cuts deep.
+      // Past 70, words alone move them slowly; the rest is earned with candles and honest answers.
+      const d = style === s.likes ? (high ? M.likedHigh : M.liked) : style === s.hates ? hurts(id, M.hated) : (high ? M.neutralHigh : M.neutral);
+      if (shift(id, d)) return render();
+      // the closer you are, the further the flirt goes
+      const tier = before >= 85 ? 2 : before >= 65 ? 1 : 0, more = K.FLIRT_MORE && K.FLIRT_MORE[id] && K.FLIRT_MORE[id][style] && K.FLIRT_MORE[id][style][tier];
+      let line = T(more || s.flirt[style], id) + change(d) + beats(id, before);
+      if (style === s.hates) line += warnBeat(id, T(K.DANGER[id].warn[warnLevel(id)], id));
+      addCard(id, line);
+      // once they're at 85, they want to know who you really are before it goes further (once each)
+      S.deep = S.deep || {};
+      if (S.meter[id] >= M.deepTest && d > 0 && !S.deep[id]) { S.deep[id] = true; startTest(id); }
+      N.haptic(style === s.likes && !high ? 'heavy' : style === s.hates ? 'heavy' : 'light');
+      save(); render();
     },
-    /* they turned the question back on you */
+    /* they turned the question back on you: tap an answer once to choose it, again to say it */
     answer(el) {
       const id = S.with, t = pendingTest(id); if (!t) return;
-      const a = K.TESTS[id][t.i].answers[+el.dataset.i], before = S.hearts[id];
+      const i = +el.dataset.i;
+      if (armed !== i) { armed = i; N.haptic('light'); return render(); }
+      armed = null;
+      const a = K.TESTS[id][t.i].answers[i], before = S.meter[id];
+      const d = a.fx === 'love' ? M.right : a.fx === 'hurt' ? hurts(id, M.wrong) : 0;
       S.test = null;
-      let line = `<div class="you-said">${fill(a.say, id)}</div>${T(a.react, id)}`;
-      if (a.fx === 'love') {
-        S.hearts[id] = Math.min(5, before + 1); soothe(id);
-        line += `<div class="gain">+♥</div>` + beats(id, before); N.haptic('medium');
-      } else if (a.fx === 'hurt') {
-        if (provoke(id)) return render();
-        line += warnBeat(id, warnLevel(id) === 2 ? 'One more wrong word and it\'s over.' : 'You\'ve hit a nerve.'); N.haptic('heavy');
-      } else N.haptic('light');
-      S.line = (S.line || '') + `<div class="answered">${line}</div>`;
+      if (shift(id, d)) return render();
+      let line = `<div class="you-said">${fill(a.say, id)}</div>${T(a.react, id)}${change(d)}`;
+      if (a.fx === 'love') { line += beats(id, before); N.haptic('medium'); }
+      else if (a.fx === 'hurt') { line += warnBeat(id, warnLevel(id) === 2 ? 'One more wrong move and it\'s over.' : 'You\'ve hit a nerve.'); N.haptic('heavy'); }
+      else N.haptic('light');
+      addCard(id, line);
       save(); render();
     },
     confide() {
-      const id = S.with; if (S.confided[id] || S.hearts[id] < 3 || pendingTest(id)) return;
+      const id = S.with; if (S.confided[id] || S.meter[id] < M.confide || pendingTest(id)) return;
       S.confided[id] = true;
       let c = S.susCards[id][1];
       if (!c) c = S.roomCards[rand(K.ROOMS).id]; // only one secret of their own: they share a true rumor
       const cl = clueFromSuspect(id, c);
       addClue(cl);
-      S.line = T(sus(id).confide, id) + '<br><br>' + cl.text;
+      addCard(id, T(sus(id).confide, id) + '<br><br>' + cl.text);
       startTest(id);
       N.haptic('heavy');
       spend(); save(); render();
@@ -397,7 +437,7 @@
     closeFlirt() { flirtOpen = false; render(); },
     confirmAccuse() {
       const p = S.pick || {};
-      if (!p.suspect || !p.weapon || !p.room) return toast('Choose a suspect, a weapon and a room.');
+      if (!p.suspect || !p.weapon || !p.room) return toast('Choose a suspect, a weapon, and a room.');
       S.ending = judge(p); S.screen = 'ending'; N.haptic('heavy'); save(); render();
     },
     again() { genders = Object.assign({}, S.genders); newGame(); S.page = K.PROLOGUE.length; S.screen = 'manor'; save(); render(); },
@@ -408,11 +448,11 @@
     const sol = S.solution;
     const right = ['suspect', 'weapon', 'room'].filter(k => p[k] === sol[k]).length;
     const innocents = K.SUSPECTS.map(s => s.id).filter(id => id !== sol.suspect);
-    const love = innocents.reduce((a, b) => S.hearts[b] > S.hearts[a] ? b : a, innocents[0]);
+    const love = innocents.reduce((a, b) => S.meter[b] > S.meter[a] ? b : a, innocents[0]);
     return {
       win: right === 3, right, accused: p,
-      love: S.hearts[love] >= 4 ? love : null,
-      lovedKiller: S.hearts[sol.suspect] >= 4,
+      love: S.meter[love] >= M.love ? love : null,
+      lovedKiller: S.meter[sol.suspect] >= M.love,
     };
   }
 
@@ -422,7 +462,7 @@
   function hud() {
     const pct = S.candles / K.CANDLES;
     return `<header class="hud">
-      <div class="candles" title="Actions left before dawn"><span class="flame">🕯️</span><b>${S.candles}</b><small>until dawn</small>
+      <div class="candles" title="Actions left before dawn"><span class="flame">🕯️</span><b>${S.candles}</b><button class="music-btn" data-act="music">${musicIcon()}</button><small>until dawn</small>
         <i class="bar"><i style="width:${pct * 100}%"></i></i></div>
       <nav>
         ${S.candles > 0 ? `<button data-act="map" class="${S.screen === 'manor' ? 'on' : ''}">🏰<span>Manor</span></button>` : ''}
@@ -486,13 +526,16 @@
           <li><b>Explore the manor.</b> Tap a room on the map to go there. Guests wander from room to room as the candles burn, so check who's where.</li>
           <li><b>Search rooms</b> for physical evidence. Evidence never lies.</li>
           <li><b>Question suspects.</b> Innocents tell the truth. <em>The killer lies</em>, and sounds exactly like everyone else.</li>
-          <li><b>Flirt</b> to earn hearts. It's free, but each suspect loves one style and hates another (their bio hints which), and the wrong one costs you. The same style twice in a row does nothing until you mix it up or time passes. At 3♥ they'll confide a second secret.</li>
-          <li>Searching, questioning and secrets burn a <b>candle</b>. At dawn you must accuse.</li>
+          <li><b>Their heart.</b> Every suspect has a meter from 0 to 100, and everyone starts at 50: neutral. At 0, they kill you. At 100, they're yours.</li>
+          <li><b>Flirt</b> to warm them up. It's free, but each suspect loves one style and hates another (their bio hints which). The style they hate cuts deep, and some fuses are shorter than others. The same style twice in a row does nothing until you mix it up or time passes.</li>
+          <li><b>Closeness is earned.</b> Past 70, flirting alone moves them slowly. Honest answers and shared secrets do the rest.</li>
+          <li><b>They ask questions too.</b> When you question someone, ask for a secret, or grow close, they may turn it around on you. Tap an answer to choose it, then tap it again to say it. The right one warms them; the wrong one hurts.</li>
+          <li>At 70, they'll <b>confide</b> a second secret.</li>
+          <li>Searching, questioning, and asking for secrets burn a <b>candle</b>. At dawn you must accuse.</li>
           <li>If testimony ever clears <em>every</em> weapon or <em>every</em> room, someone lied, and the liar is your killer.</li>
-          <li><b>Slip away.</b> At 5♥, if they aren't angry with you, you can steal away somewhere private. It costs ${K.TRYST_COST} candles. Afterwards they'll whisper something, but the killer whispers lies.</li>
-          <li>Solve it with 4♥ or more on an innocent, and you leave together.</li>
-          <li><b>Watch their temper.</b> The gauge under their hearts shows how angry they are. Flirting in a style they hate, or giving the wrong answer when they question you back, makes it worse. Push too far and they'll kill you. A flirt they love or an answer they like calms them down. Some fuses are shorter than others.</li>
-          <li><b>They ask questions too.</b> When you question someone or ask for a secret, they may turn it around on you. The right answer wins a heart.</li>
+          <li><b>Slip away.</b> At 100, you can steal away somewhere private. It costs ${K.TRYST_COST} candles. Afterwards they'll whisper something, but the killer whispers lies.</li>
+          <li>Solve it with an innocent at 80 or more, and you leave together.</li>
+          <li><b>Look back.</b> Each conversation is a stack of cards. Swipe or use Earlier and Later to reread what was said. What's said can't be unsaid.</li>
           <li><b>The Black Book.</b> Every stolen night, happy ending and death you live through is written down. Read them again from the title screen. There are 54 pages to find.</li>
         </ol>
         <button class="btn primary" data-act="title">Back</button>
@@ -545,7 +588,7 @@
         <div class="sticky-bar"><button class="btn primary" data-act="begin">Enter the masquerade</button></div>
       </section>`;
     }
-    $screen.innerHTML = iconize(h); $screen.scrollTop = 0; a11y();
+    paint(h, 'menu:' + menuScreen + ':' + (bookKey || ''));
   }
 
   function render() {
@@ -554,10 +597,15 @@
     let h = '';
 
     if (scr === 'prologue') {
-      h = `<section class="prologue" data-act="nextPage">
+      const n = K.PROLOGUE.length, last = S.page === n - 1;
+      h = `<section class="prologue swipe" data-prev="prevPage" data-next="nextPage">
         <div class="title-art${S.page ? ' inside' : ''}"></div>
         <p class="pro-text">${K.PROLOGUE[S.page]}</p>
-        <p class="tap">Tap to continue ${'•'.repeat(S.page + 1)}${'◦'.repeat(K.PROLOGUE.length - S.page - 1)}</p>
+        <div class="pro-nav">
+          <button class="btn ghost" data-act="prevPage" ${S.page ? '' : 'disabled'} aria-label="Previous page">←</button>
+          <span class="dots" role="img" aria-label="Page ${S.page + 1} of ${n}">${'•'.repeat(S.page + 1)}${'◦'.repeat(n - S.page - 1)}</span>
+          <button class="btn primary" data-act="nextPage">${last ? 'Enter the manor' : 'Next →'}</button>
+        </div>
       </section>`;
     }
 
@@ -591,36 +639,36 @@
         <h3>${here.length ? 'Here with you' : 'Nobody is here'}</h3>
         <div class="here">
           ${here.map(s => `<button class="here-card" data-act="talk" data-id="${s.id}" style="--c:${s.color}">
-            ${portrait(s.id, 'sm')}<span><b>${who(s.id).short}</b><small>${s.role} · ${s.colorName}</small>${affection(s.id)}</span></button>`).join('')}
+            ${portrait(s.id, 'sm')}<span><b>${who(s.id).short}</b><small>${s.role} · ${s.colorName}</small>${meter(s.id)}</span></button>`).join('')}
         </div>
         <button class="btn ghost" data-act="map">← Back to the map</button>
       </section>`;
     }
 
     else if (scr === 'suspect') {
-      const id = S.with, s = sus(id), w = who(id), hz = S.hearts[id];
+      const id = S.with, s = sus(id), w = who(id), v = S.meter[id];
       h = hud() + `<section class="page suspect-view" style="--c:${s.color}">
         ${portrait(id, 'lg')}
-        <div class="nameplate"><small>${s.role} · ${s.colorName}</small><h2>${w.name}</h2><div class="gauges">${affection(id, true)}${temper(id)}</div></div>
+        <div class="nameplate"><small>${s.role} · ${s.colorName}</small><h2>${w.name}</h2>${meter(id, true)}</div>
         <p class="bio">${T(s.bio, id)}</p>
-        ${S.line ? `<div class="line">${S.line}</div>` : ''}
+        ${cardStack(id)}
         ${pendingTest(id) ? (() => { const t = pendingTest(id), q = K.TESTS[id][t.i]; return `<div class="test" role="group" aria-label="Your answer">
           <div class="test-ask">${T(q.ask, id)}</div>
-          ${t.order.map(i => `<button class="btn answer" data-act="answer" data-i="${i}">${fill(q.answers[i].say, id)}</button>`).join('')}
-          <small class="muted">Choose your words carefully.</small></div>`; })() : `
+          ${t.order.map(i => `<button class="btn answer${armed === i ? ' armed' : ''}" data-act="answer" data-i="${i}" aria-pressed="${armed === i}">${fill(q.answers[i].say, id)}${armed === i ? '<small>Tap again to say it</small>' : ''}</button>`).join('')}
+          <small class="muted">Tap an answer to choose it, then tap it again to say it. You can't take it back.</small></div>`; })() : `
         <div class="actions">
           <button class="btn" data-act="question" ${S.questioned[id] ? 'disabled' : ''}>${S.questioned[id] ? 'Already questioned' : '❓ Question · 1 🕯️'}</button>
-          <button class="btn flirt-open" data-act="openFlirt">♥ Flirt<small>Free, but pick the style they like.</small></button>
-          <button class="btn primary" data-act="confide" ${S.confided[id] || hz < 3 ? 'disabled' : ''}>
-            ${S.confided[id] ? 'Secret shared' : hz < 3 ? '🔒 Confide (needs ♥♥♥)' : '🗝️ Ask for a secret · 1 🕯️'}</button>
+          <button class="btn flirt-open" data-act="openFlirt">♥ Flirt</button>
+          <button class="btn primary" data-act="confide" ${S.confided[id] || v < M.confide ? 'disabled' : ''}>
+            ${S.confided[id] ? 'Secret shared' : v < M.confide ? `🔒 Ask for a secret<small>Unlocks at ${M.confide}</small>` : '🗝️ Ask for a secret · 1 🕯️'}</button>
           ${K.TRYST && K.TRYST[id] ? `<button class="btn tryst-btn" data-act="slipAway" ${canTryst(id) ? '' : 'disabled'}>${
-            S.tryst && S.tryst[id] ? '☾ A night to remember' : hz < 5 ? '🔒 Slip away together (needs ♥♥♥♥♥)' : (S.anger && S.anger[id]) ? '🔪 Too angry to slip away' : S.candles <= K.TRYST_COST ? '🕯️ Not enough night left' : `☾ Slip away together · ${K.TRYST_COST} 🕯️`}</button>` : ''}
+            S.tryst && S.tryst[id] ? '☾ A night to remember' : v < M.tryst ? `🔒 Slip away together<small>Unlocks at ${M.tryst}</small>` : S.candles <= K.TRYST_COST ? '🕯️ Not enough night left' : `☾ Slip away together · ${K.TRYST_COST} 🕯️`}</button>` : ''}
         </div>
         <button class="btn ghost" data-act="room" data-id="${S.here}">← Back to the ${byId(K.ROOMS, S.here).name}</button>`}
         ${flirtOpen && !pendingTest(id) ? `<div class="sheet-back" data-act="closeFlirt"></div>
           <div class="sheet flirt-sheet" role="dialog" aria-modal="true" aria-label="How do you flirt?">
             <div class="sheet-head"><h3>How do you flirt?</h3><button class="sheet-x" data-act="closeFlirt" aria-label="Close">✕</button></div>
-            <p class="muted small">Flirting is free. The style they love wins ♥♥ and calms them. The one they hate wins nothing and raises their temper. The same line twice in a row does nothing.</p>
+            <p class="muted small">Flirting is free. The style they love warms them most. The one they hate cuts deep. The same style twice in a row does nothing.</p>
             ${Object.entries(K.FLIRTS).map(([k, f]) => { const used = S.lastFlirt && S.lastFlirt[id] === k; return `<button class="flirt-pick ${used ? 'used' : ''}" data-act="flirt" data-style="${k}">${f.icon}<span><b>${f.label}</b><small>${used ? 'Just used. It won\'t work twice in a row.' : f.hint}</small></span></button>`; }).join('')}
           </div>` : ''}
       </section>`;
@@ -668,7 +716,7 @@
       const p = S.pick = S.pick || {};
       const dawn = scr === 'dawn' || S.candles === 0;
       h = (dawn ? '' : hud()) + `<section class="page accuse">
-        ${dawn ? '<h2>🌅 Dawn</h2><p class="muted">The last candle gutters out. The doors unlock. Name the killer before they walk free.</p>' : '<h2>Make your accusation</h2><p class="muted">You only get one. Choose carefully.</p>'}
+        ${dawn ? '<h2>🌅 Dawn</h2><p class="muted">The last candle guttered out. The doors unlocked. Name the killer before they walk free.</p>' : '<h2>Make your accusation</h2><p class="muted">You only get one. Choose carefully.</p>'}
         <div class="verdict-build">
           ${slot('suspect', 'Who did it?', p.suspect && `${portrait(p.suspect, 'xs')}<b style="color:color-mix(in srgb, ${sus(p.suspect).color} 72%, #fff)">${who(p.suspect).short}</b>`)}
           <span class="joiner">with the</span>
@@ -708,7 +756,7 @@
               <div class="fade-red" aria-hidden="true"><span>❦</span></div>
               <div class="afterglow dawn-after"><small>Afterwards</small>${T(d.after, by)}</div>`
             : `<div class="line doom">${T(K.DANGER[by].kill, by)}</div>`)
-          + `<div class="line">${real ? `It was ${who(k).short} all along: ${solTxt} You found the killer. It just found you first.` : `${who(by).short} wasn't even the killer. It was ${solTxt} They slip out at dawn.`}</div>`;
+          + `<div class="line">${real ? `It was ${who(k).short} all along: ${solTxt} You found the killer. It just found you first.` : `${who(by).short} wasn't even the killer. It was ${solTxt} They slipped out at dawn.`}</div>`;
       } else if (e.win) {
         body = `<div class="line">${T(ks.reveal, k)}</div>`;
         if (e.love) {
@@ -721,13 +769,13 @@
               <div class="afterglow"><small>Afterwards</small>${T(ch.after, L)}</div>`;
           fresh = unlockPage(`love:${L}:${S.genders[L]}`, { kind: 'love', id: L, g: S.genders[L], rank: ch ? 2 : 1,
             title: ch ? title : 'A Love That Survived the Night', paras: [romance].concat(paras), after: ch ? T(ch.after, L) : '' });
-          if (S.tryst && S.tryst[e.love]) body += `<div class="line">Neither of you ever tells anyone about ${byId(K.SPACES, S.tryst[e.love]).name.replace(/^The /, 'the ')}. Neither of you ever forgets it.</div>`;
+          if (S.tryst && S.tryst[e.love]) body += `<div class="line">Neither of you ever told anyone about ${byId(K.SPACES, S.tryst[e.love]).name.replace(/^The /, 'the ')}. Neither of you ever forgot it.</div>`;
         } else if (e.lovedKiller) {
           title = 'Justice, alone';
-          body += `<div class="line">You loved ${who(k).short}. You caught ${who(k).them} anyway. It doesn't feel like winning.${S.tryst && S.tryst[k] ? ` Hours ago you were in ${byId(K.SPACES, S.tryst[k]).name.replace(/^The /, 'the ')} together. You'll be thinking about that for a long time.` : ''}</div>`;
+          body += `<div class="line">You loved ${who(k).short}. You caught ${who(k).them} anyway. It didn't feel like winning.${S.tryst && S.tryst[k] ? ` Only hours before, you had been in ${byId(K.SPACES, S.tryst[k]).name.replace(/^The /, 'the ')} together. You would be thinking about that for a long time.` : ''}</div>`;
         } else {
           title = 'Case closed';
-          body += `<div class="line">The doors open on a grey morning. You walk out alone, the case solved, your heart unclaimed. Next masquerade, perhaps.</div>`;
+          body += `<div class="line">The doors opened on a grey morning. You walked out alone, the case solved, your heart unclaimed. Next masquerade, perhaps.</div>`;
         }
       } else {
         title = 'The killer walks free';
@@ -746,8 +794,28 @@
       localStorage.removeItem(SAVE);
     }
 
-    $screen.innerHTML = iconize(h); $screen.scrollTop = 0; a11y();
+    paint(h, [scr, S.with, S.here, scr === 'prologue' ? S.page : ''].join(':'));
   }
+
+  /* Draw a screen. Re-drawing the same screen (a gender toggle, a notebook mark, a flirt) keeps your place;
+     a new screen starts at the top. A new conversation card is scrolled into view if it landed off screen. */
+  function paint(h, key) {
+    const y = key === lastView ? $screen.scrollTop : 0;
+    lastView = key;
+    $screen.innerHTML = iconize(h); $screen.scrollTop = y; a11y(); if (typeof drawMute === 'function') drawMute();
+    if (revealCard) {
+      revealCard = false;
+      const c = $screen.querySelector('.card-stack'), hud = $screen.querySelector('.hud');
+      if (c) {
+        const top = c.getBoundingClientRect().top - $screen.getBoundingClientRect().top - (hud ? hud.offsetHeight : 0) - 8;
+        if (top < 0) $screen.scrollTop += top;
+      }
+    }
+  }
+
+  /* a speaker, with sound waves when the music is on and a cross when it's muted */
+  const musicIcon = () => '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" stroke="none"/>'
+    + (window.Music && Music.muted() ? '<path d="M17 9l5 6M22 9l-5 6"/>' : '<path d="M16.5 8.5a5 5 0 0 1 0 7M19.5 5.5a9 9 0 0 1 0 13"/>') + '</svg>';
 
   /* screen readers: say which toggles are on, and what the gender letters mean */
   function a11y() {
@@ -755,12 +823,29 @@
     $screen.querySelectorAll('[data-act=gender],[data-act=pick],[data-act=myPr],[data-act=myInto],[data-act=myLook]').forEach(b => b.setAttribute('aria-pressed', b.classList.contains('on')));
     $screen.querySelectorAll('[data-act=gender]').forEach(b => b.setAttribute('aria-label', words[b.dataset.g]));
   }
-  /* hearts with a label, so it's clear what they measure: red = earned, outline = not yet */
-  function affection(id, big) {
-    const n = S.hearts[id], word = ['Stranger', 'Curious', 'Warming', 'Interested', 'Smitten', 'In love'][n];
-    return `<span class="affection${big ? ' big' : ''}" title="Affection"><small>Affection</small><span class="hearts">${hearts(id)}</span><b>${word}</b></span>`;
+  /* how they feel about you: a bar from the knife (0, they kill you) to the heart (100, yours), 50 marked as neutral */
+  function meter(id, big) {
+    const v = S.meter[id], word = stage(v), zone = v < M.danger ? 'danger' : v >= M.confide ? 'warm' : 'mid';
+    return `<span class="meter ${zone}${big ? ' big' : ''}" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${v}" aria-label="Their heart: ${v} of 100, ${word}">
+      ${big ? '<small aria-hidden="true">Their heart</small>' : ''}
+      <span class="m-row" aria-hidden="true">${big ? '🔪' : ''}<span class="m-bar"><i style="width:${v}%"></i><em></em></span>${big ? '♥' : ''}</span>
+      <span class="m-read" aria-hidden="true"><b>${v}</b><span>/100</span> <strong>${word}</strong></span>
+    </span>`;
   }
-  function hearts(id) { const n = S.hearts[id]; return '<span aria-hidden="true">' + '♥'.repeat(n) + '<span class="empty">' + '♡'.repeat(5 - n) + '</span></span><span class="sr-only">' + n + ' of 5 hearts</span>'; }
+  /* the conversation: the newest card on top, older ones stacked behind, read-only */
+  function cardStack(id) {
+    const log = S.logs[id] || [], n = log.length;
+    if (!n) return '';
+    const i = cardAt == null ? n - 1 : clamp(cardAt, 0, n - 1), behind = Math.min(2, i);
+    return `<div class="card-stack swipe depth${behind}" data-prev="cardPrev" data-next="cardNext">
+      <div class="line card${i < n - 1 ? ' past' : ''}" aria-live="polite">${i < n - 1 ? `<small class="card-tag">Earlier · ${i + 1} of ${n}</small>` : ''}${log[i]}</div>
+      ${n > 1 ? `<div class="card-nav">
+        <button class="btn ghost" data-act="cardPrev" ${i === 0 ? 'disabled' : ''}>‹ Earlier</button>
+        <span>${i + 1} / ${n}</span>
+        <button class="btn ghost" data-act="cardNext" ${i === n - 1 ? 'disabled' : ''}>${i < n - 1 ? 'Later ›' : 'Latest'}</button>
+      </div>` : ''}
+    </div>`;
+  }
 
   function section(title, kind, list, label) {
     return `<h3>${title}</h3><div class="nb-list">${list.map(x => {
@@ -814,8 +899,33 @@
     if (S && S.candles <= 0 && ['map', 'room', 'talk', 'search', 'question', 'flirt', 'confide'].includes(el.dataset.act)) { S.screen = 'dawn'; return render(); }
     const fn = A[el.dataset.act];
     if (!['openFlirt', 'flirt'].includes(el.dataset.act)) flirtOpen = false;
+    if (el.dataset.act !== 'answer') armed = null;
+    Music.start(); // browsers only allow sound after a tap
     if (fn) fn(el);
   });
+
+  /* swipe left for the next page or a later card, right for the one before */
+  let touch = null;
+  $screen.addEventListener('touchstart', ev => { const t = ev.touches[0]; touch = { x: t.clientX, y: t.clientY, el: ev.target.closest('.swipe') }; }, { passive: true });
+  $screen.addEventListener('touchend', ev => {
+    if (!touch || !touch.el) return;
+    const t = ev.changedTouches[0], dx = t.clientX - touch.x, dy = t.clientY - touch.y, el = touch.el; touch = null;
+    if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    const act = dx < 0 ? el.dataset.next : el.dataset.prev, btn = el.querySelector(`[data-act=${act}]`);
+    if (btn && btn.disabled) return;
+    if (A[act]) { N.haptic('light'); A[act](); }
+  }, { passive: true });
+
+  /* the music toggle: in the top bar during play, in the corner everywhere else */
+  const $mute = document.getElementById('mute');
+  const drawMute = () => {
+    document.querySelectorAll('#mute, .music-btn').forEach(b => { b.innerHTML = musicIcon(); b.setAttribute('aria-label', Music.muted() ? 'Music is off. Turn it on.' : 'Music is on. Mute it.'); b.setAttribute('aria-pressed', String(!Music.muted())); });
+    document.body.classList.toggle('hud-on', !!$screen.querySelector('.hud'));
+  };
+  A.music = () => { Music.toggle(); drawMute(); N.haptic('light'); };
+  $mute.addEventListener('click', A.music);
+  document.addEventListener('pointerdown', () => Music.start(), { once: true });
+  drawMute();
 
   window.KMKDebug = { state: () => S }; // handy while testing in a browser
   renderMenu();

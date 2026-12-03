@@ -8,48 +8,48 @@ KMK.DANGER.angel.death = {
   },
 
   scene: {
-    f: `Seraphine doesn't raise her voice. She doesn't need to. The candles lean away from her as she rises, and her black wings unfold until they brush both walls. "Come," she says, and holds out her hand, and you find that you have already taken it.
+    f: `Seraphine didn't raise her voice. She didn't need to. The candles leaned away from her as she rose, and her black wings unfolded until they brushed both walls. "Come," she said, and held out her hand, and you found that you had already taken it.
 
-She carries you up through the bell tower the way a hymn climbs, past the great bronze bell still trembling from midnight, out onto the narrow ledge where the wind smells of iron and snow. The blood moon fills half the sky. Far below, the masquerade glitters like a spilled jewel box. "I refused to kneel," she tells you, holding you close against her ivory silk, her cracked halo burning faintly gold. "They threw me down for it. Do you know how long a fall from heaven takes?" Her hand is gentle on your hair. "Long enough to understand everything you have ever done wrong."
+She carried you up through the bell tower the way a hymn might climb, past the great bronze bell still trembling from midnight, out onto the narrow ledge where the wind smelled of iron and snow. The blood moon filled half the sky. Far below, the masquerade glittered like a spilled jewel box. "I refused to kneel," she told you, holding you close against her ivory silk, her cracked halo burning faintly gold. "They threw me down for it. Do you know how long a fall from heaven takes?" Her hand was gentle on your hair. "Long enough to understand everything you have ever done wrong."
 
-You try to say her name. She lays one finger on your lips. "Hush. I warned you twice. Heaven never warned anyone at all." She kisses your forehead, cool as a blessing, and the wind lifts her silver hair like a banner.
+You tried to say her name. She laid one finger on your lips. "Hush. I warned you twice. Heaven never warned anyone at all." She kissed your forehead, cool as a blessing, and the wind lifted her silver hair like a banner.
 
-"Look at the moon," she says. "It's lovely tonight."
+"Look at the moon," she said. "It's lovely tonight."
 
-You look.
+You looked.
 
-She opens her arms.`,
+She opened her arms.`,
 
-    m: `Azrael is crying before it even begins. "I asked you," he says, and his voice cracks down the middle. "I asked you so nicely." His black wings come down around you both like a closing door, and when they open again the ballroom is gone and there is only wind.
+    m: `Azrael was crying before it even began. "I asked you," he said, and his voice cracked down the middle. "I asked you so nicely." His black wings came down around you both like a closing door, and when they opened again the ballroom was gone and there was only wind.
 
-He has brought you to the top of the bell tower. You don't remember the stairs. The blood moon hangs so close it seems to breathe, and the masquerade far below is a scatter of candle-sparks on black water. He holds you against his open-collared shirt as carefully as if you were made of glass, and you can feel his heart hammering, which you did not know angels had.
+He had brought you to the top of the bell tower. You didn't remember the stairs. The blood moon hung so close it seemed to breathe, and the masquerade far below was a scatter of candle-sparks on black water. He held you against his open-collared shirt as carefully as if you were made of glass, and you could feel his heart hammering, which you had not known angels had.
 
-"There was a woman once," he whispers. "Mortal. I gave up heaven for her, and a fever took her anyway, in a week. I held her the whole time. I promised I would never hold anyone like that again." His tears fall hot on your cheek. "Why do you all make me break my promises?"
+"There was a woman once," he whispered. "Mortal. I gave up heaven for her, and a fever took her anyway, in a week. I held her the whole time. I promised I would never hold anyone like that again." His tears fell hot on your cheek. "Why do you all make me break my promises?"
 
 "Azrael—"
 
-"Shh." He rests his brow against yours. A single black feather spins away into the dark. "It doesn't hurt," he lies, very tenderly. "I'll be right here. I'll watch you the whole way down."
+"Shh." He rested his brow against yours. A single black feather spun away into the dark. "It doesn't hurt," he lied, very tenderly. "I'll be right here. I'll watch you the whole way down."
 
-He kisses you once, the way people kiss on train platforms.
+He kissed you once, the way people kissed on train platforms.
 
-Then he lets go.`,
+Then he let go.`,
 
-    nb: `Ash goes very still, the way a struck bell is still in the instant before the sound arrives. "You keep doing that," they say, wondering. "Even after I asked you not to. Why?" They tilt their head. "No. Don't answer. I'd rather find out."
+    nb: `Ash went very still, the way a struck bell was still in the instant before the sound arrived. "You keep doing that," they said, wondering. "Even after I asked you not to. Why?" They tilted their head. "No. Don't answer. I'd rather find out."
 
-They take your hand. Their fingers are warm and hum faintly, and you follow them up the bell tower stairs without ever deciding to, round and round, until the stone opens onto the night. The wind tugs at their ash-grey hair. The blood moon is enormous. Somewhere far below, the string quartet is still playing, thin as a music box. Ash sits on the very edge of the parapet, legs dangling over nothing, and pats the stone beside them. You sit. You can't think why.
+They took your hand. Their fingers were warm and hummed faintly, and you followed them up the bell tower stairs without ever deciding to, round and round, until the stone opened onto the night. The wind tugged at their ash-grey hair. The blood moon was enormous. Somewhere far below, the string quartet was still playing, thin as a music box. Ash sat on the very edge of the parapet, legs dangling over nothing, and patted the stone beside them. You sat. You couldn't think why.
 
-"I fell for asking a question," they tell you, conversationally. "Just one. What happens if. They didn't like that." They turn your hand over and study the lines of your palm with great interest. "I've wondered ever since what it looks like from the outside. The falling. I've only ever seen it from the inside."
+"I fell for asking a question," they told you, conversationally. "Just one. What happens if. They didn't like that." They turned your hand over and studied the lines of your palm with great interest. "I've wondered ever since what it looks like from the outside. The falling. I've only ever seen it from the inside."
 
 "Ash. Please."
 
-"I know." Their smile is sweet and sad and entirely sincere. "I'm sorry. I really am curious, though." They lean in and kiss your cheek, soft as a feather landing.
+"I know." Their smile was sweet and sad and entirely sincere. "I'm sorry. I really am curious, though." They leaned in and kissed your cheek, soft as a feather landing.
 
-Then they ask their question, very gently, with both hands.`,
+Then they asked their question, very gently, with both hands.`,
   },
 
   after: {
-    f: 'At dawn the gardeners find a single ivory feather on the rose beds, and nothing else they ever want to talk about.',
-    m: 'Azrael is still on the ledge when the doors unlock, wings wrapped around himself like a shroud. He doesn\'t come down for a very long time.',
-    nb: 'Before dawn Ash writes the answer in a small leather notebook. Nobody ever finds out what it says.',
+    f: 'At dawn the gardeners found a single ivory feather on the rose beds, and nothing else they ever wanted to talk about.',
+    m: 'Azrael was still on the ledge when the doors unlocked, wings wrapped around himself like a shroud. He didn\'t come down for a very long time.',
+    nb: 'Before dawn Ash wrote the answer in a small leather notebook. Nobody ever found out what it said.',
   },
 };

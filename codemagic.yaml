@@ -11,13 +11,26 @@ workflows:
       app_store_connect: Codemagic   # the same App Store Connect API key Swoonfolk uses
     environment:
       xcode: latest
-      node: 24   # Capacitor 9's CLI needs Node 24+
       ios_signing:
         distribution_type: app_store
         bundle_identifier: com.kissmekiller.app
       vars:
         APP_STORE_APPLE_ID: 6842602862   # App Store Connect -> App Information -> Apple ID
     scripts:
+      # Capacitor 9's CLI needs Node 24+. Installed here with retries, instead of the
+      # environment's node: key, whose single download attempt failed a build on 2026-12-03.
+      - name: Node 24
+        script: |
+          major() { node -p 'process.versions.node.split(".")[0]' 2>/dev/null || echo 0; }
+          if [ "$(major)" -lt 24 ]; then
+            for i in 1 2 3; do n 24 && break; echo "n 24 failed, retrying"; sleep 20; done
+          fi
+          if [ "$(major)" -lt 24 ]; then
+            brew install node@24
+            echo "PATH=$(brew --prefix node@24)/bin:$PATH" >> "$CM_ENV"
+            export PATH="$(brew --prefix node@24)/bin:$PATH"
+          fi
+          node -v
       - name: Install
         script: npm ci
       - name: Copy the game into the iOS project
