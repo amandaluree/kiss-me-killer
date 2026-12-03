@@ -1,7 +1,7 @@
 /* Kiss Me, Killer: blood-moon gothic. iOS ships Didot and Baskerville, so no font files are needed. */
 :root {
   --ink: #f3e8e4; --muted: #c2a7a4; --bg: #0b0506; --panel: #170a0c; --panel2: #261014;
-  --blood: #a3121f; --blood2: #e0283a; --red-text: #ff5a68; --gold: #d9b26a; --ok: #5fbf8a; --warn: #e0a43a;
+  --blood: #a3121f; --blood2: #e0283a; --red-text: #ff5a68; --gold: #d9b26a; --you: #5a9cff; --ok: #5fbf8a; --warn: #e0a43a;
   --display: "Didot", "Bodoni 72", "Bodoni MT", "Playfair Display", Georgia, serif;
   --body: "Baskerville", "Iowan Old Style", "Palatino", Georgia, serif;
   --safe-top: env(safe-area-inset-top, 0px); --safe-bot: env(safe-area-inset-bottom, 0px);
@@ -141,9 +141,9 @@ h1 span { color: var(--blood2); font-style: italic; }
 .token img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .map-room .done { position: absolute; top: 6px; right: 7px; font-size: 13px; color: var(--ok); }
 .map-room.searched .mr-name { padding-right: 14px; }
-.map-room.you, .floorplan .hall.you { border: 2px solid var(--gold); box-shadow: 0 0 18px #d9b26a55; }
+.map-room.you, .floorplan .hall.you { border: 2px solid var(--you); box-shadow: 0 0 18px #5a9cff66; }
 .pin { position: absolute; bottom: 6px; right: 6px; font-style: normal; font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
-  background: var(--gold); color: #1a1205; border-radius: 999px; padding: 2px 7px; }
+  background: var(--you); color: #0b0506; border-radius: 999px; padding: 2px 7px; }
 .floorplan .hall .pin { position: static; display: block; margin-top: 4px; }
 
 .room-view { min-height: calc(100% - 70px); background-size: cover; background-position: center; }
@@ -252,8 +252,8 @@ h1 span { color: var(--blood2); font-style: italic; }
 .look-row { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 6px; scrollbar-width: none; }
 .look { flex: none; width: 86px; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 6px; border-radius: 14px;
   background: var(--panel); border: 1px solid #ffffff22; color: var(--ink); font-size: 13px; }
-.look.on { border-color: var(--gold); box-shadow: 0 0 16px #d9b26a44; }
-.you-face { --c: var(--gold); }
+.look.on { border-color: var(--you); box-shadow: 0 0 16px #5a9cff55; }
+.you-face { --c: var(--you); }
 .you-face .sigil { font-size: 26px; margin-top: 0; }
 .portrait.lg.you-face { aspect-ratio: 1; }
 .you-link { display: inline-flex; align-items: center; gap: 6px; vertical-align: middle; }
