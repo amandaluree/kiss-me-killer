@@ -115,9 +115,13 @@
     return fill(v || '', id);
   }
 
-  function toast(msg) {
-    $toast.textContent = msg; $toast.classList.add('show');
-    clearTimeout(toast.t); toast.t = setTimeout(() => $toast.classList.remove('show'), 2600);
+  /* pop-ups queue, so "New note" and "Sage wanders in" from one action both get seen */
+  const toasts = [];
+  function toast(msg) { toasts.push(msg); if (toasts.length === 1) showToast(); }
+  function showToast() {
+    if (!toasts.length) return;
+    $toast.textContent = toasts[0]; $toast.classList.add('show');
+    setTimeout(() => { $toast.classList.remove('show'); setTimeout(() => { toasts.shift(); showToast(); }, 300); }, 2600);
   }
 
   /* ---------- UI icons: emoji in rendered text become the custom icons in art/ui ---------- */
@@ -252,8 +256,12 @@
     }
     return clueFromSuspect(id, c);
   }
+  /* a new clue goes in your notes, with a pop-up saying what was crossed off (and the bubble on Notes) */
   function addClue(cl) {
-    if (!S.clues.some(x => x.src === cl.src && x.kind === cl.kind && x.id === cl.id)) S.clues.push(cl);
+    if (S.clues.some(x => x.src === cl.src && x.kind === cl.kind && x.id === cl.id)) return;
+    S.clues.push(cl);
+    const name = cl.kind === 'suspect' ? who(cl.id).short : 'the ' + itemName(cl);
+    toast(cl.evidence ? `New note: ${cap(name)} is ruled out.` : `New note: ${who(cl.src.slice(4)).short} vouches for ${name}.`);
   }
   function itemStatus(kind, id) {
     const cs = S.clues.filter(c => c.kind === kind && c.id === id);
