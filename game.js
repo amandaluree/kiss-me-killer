@@ -440,7 +440,7 @@
           ${K.ROOMS.map(r => {
             const here = K.SUSPECTS.filter(s => S.positions[s.id] === r.id);
             return `<button class="map-room ${r.id}${S.searched[r.id] ? ' searched' : ''}${S.here === r.id ? ' you' : ''}" data-act="room" data-id="${r.id}" style="grid-area:${K.MANOR.grid[r.id]};background-image:linear-gradient(rgba(11,5,6,.82),rgba(11,5,6,.5) 45%,rgba(11,5,6,.8)),url(art/rooms/${r.id}.jpg)">
-              <span class="mr-name">${r.icon} ${r.name}</span>
+              <span class="mr-name">${ico('room', r)}${r.name}</span>
               <span class="tokens">${here.map(s => `<span class="guest" style="--c:${s.color}"><span class="token"><i>${s.sigil}</i>${faceImg(s.id, S.genders[s.id])}</span><b>${who(s.id).short}</b></span>`).join('')}</span>
               ${S.searched[r.id] ? '<small class="done" title="Searched">✓</small>' : ''}
               ${S.here === r.id ? '<em class="pin">You</em>' : ''}
@@ -454,7 +454,7 @@
       const r = byId(K.ROOMS, S.here);
       const here = K.SUSPECTS.filter(s => S.positions[s.id] === r.id);
       h = hud() + `<section class="page room-view" ${roomBg(r.id)}>
-        <h2>${r.icon} ${r.name}</h2>
+        <h2>${ico('room', r, 'lg')}${r.name}</h2>
         <p class="desc">${r.desc}</p>
         ${S.line ? `<div class="line evidence">🔎 ${S.line}</div>` : ''}
         <button class="btn ${S.searched[r.id] ? 'ghost' : 'primary'}" data-act="search" ${S.searched[r.id] ? 'disabled' : ''}>
@@ -517,8 +517,8 @@
         <p class="muted">Tap an entry to mark it ✗ / ? / ★. <span class="key"><i class="cleared">evidence</i> <i class="claimed">testimony</i></span></p>
         ${contradictions.length ? `<div class="line warn">⚠️ Every ${contradictions.join(' and every ')} has been cleared. That's impossible. Someone lied to you, and whoever vouched for the real one is your killer.</div>` : ''}
         ${section('Suspects', 'suspect', K.SUSPECTS, x => `<i class="dot" style="--c:${x.color}"></i>${x.sigil} ${who(x.id).name}`)}
-        ${section('Weapons', 'weapon', K.WEAPONS, x => `${x.icon} ${x.name}`)}
-        ${section('Rooms', 'room', K.ROOMS, x => `${x.icon} ${x.name}`)}
+        ${section('Weapons', 'weapon', K.WEAPONS, x => `${ico('weapon', x)}${x.name}`)}
+        ${section('Rooms', 'room', K.ROOMS, x => `${ico('room', x)}${x.name}`)}
         <h3>Clues (${S.clues.length})</h3>
         <div class="clues">${S.clues.length ? S.clues.slice().reverse().map(c => {
           const src = c.evidence ? '🔎 ' + byId(K.ROOMS, c.src.slice(5)).name : sus(c.src.slice(4)).sigil + ' ' + who(c.src.slice(4)).short;
@@ -535,9 +535,9 @@
         <div class="verdict-build">
           ${slot('suspect', 'Who did it?', p.suspect && `${portrait(p.suspect, 'xs')}<b style="color:color-mix(in srgb, ${sus(p.suspect).color} 72%, #fff)">${who(p.suspect).short}</b>`)}
           <span class="joiner">with the</span>
-          ${slot('weapon', 'Which weapon?', p.weapon && `<em>${byId(K.WEAPONS, p.weapon).icon}</em><b>${byId(K.WEAPONS, p.weapon).name}</b>`)}
+          ${slot('weapon', 'Which weapon?', p.weapon && `${ico('weapon', byId(K.WEAPONS, p.weapon), 'lg')}<b>${byId(K.WEAPONS, p.weapon).name}</b>`)}
           <span class="joiner">in the</span>
-          ${slot('room', 'Which room?', p.room && `<em>${byId(K.ROOMS, p.room).icon}</em><b>${byId(K.ROOMS, p.room).name}</b>`)}
+          ${slot('room', 'Which room?', p.room && `${ico('room', byId(K.ROOMS, p.room), 'lg')}<b>${byId(K.ROOMS, p.room).name}</b>`)}
         </div>
         <button class="btn primary" data-act="confirmAccuse">⚖️ I accuse</button>
         <button class="btn ghost" data-act="notebook">Check my notes first</button>
@@ -545,8 +545,8 @@
       if (sheet) {
         const kinds = {
           suspect: ['Who did it?', K.SUSPECTS, x => `${portrait(x.id, 'xs')}<span style="color:color-mix(in srgb, ${x.color} 72%, #fff)">${who(x.id).short}</span>`],
-          weapon: ['With which weapon?', K.WEAPONS, x => `<em>${x.icon}</em><span>${x.name}</span>`],
-          room: ['In which room?', K.ROOMS, x => `<em>${x.icon}</em><span>${x.name}</span>`],
+          weapon: ['With which weapon?', K.WEAPONS, x => `${ico('weapon', x, 'xl')}<span>${x.name}</span>`],
+          room: ['In which room?', K.ROOMS, x => `${ico('room', x, 'xl')}<span>${x.name}</span>`],
         };
         const [q, list, label] = kinds[sheet];
         h += `<div class="sheet-back" data-act="closeSheet"></div>
@@ -614,6 +614,10 @@
     }).join('')}</div>`;
   }
 
+  /* painted weapon and room icons (art/icons), falling back to the emoji if an image is missing */
+  function ico(kind, x, size = '') {
+    return `<img class="ico ${size}" src="art/icons/${kind}-${x.id}.jpg" alt="" onerror="this.outerHTML='${x.icon}'">`;
+  }
   function slot(kind, empty, chosen) {
     return `<button class="slot ${chosen ? 'set' : ''}" data-act="openSheet" data-kind="${kind}">${chosen || `<i>?</i><span>${empty}</span>`}<small aria-hidden="true">▾</small></button>`;
   }

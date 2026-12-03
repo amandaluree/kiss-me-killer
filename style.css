@@ -318,3 +318,10 @@ h1 span { color: var(--blood2); font-style: italic; }
 .sheet-grid .pick .portrait.xs { width: 56px; }
 @keyframes sheet-up { from { transform: translateY(100%); } to { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .sheet, .sheet-back { animation: none; } }
+
+/* painted weapon and room icons */
+.ico { display: inline-block; width: 26px; height: 26px; border-radius: 6px; object-fit: cover; vertical-align: -7px; margin-right: 8px; flex: none; }
+.ico.lg { width: 44px; height: 44px; border-radius: 10px; margin-right: 0; vertical-align: middle; }
+.room-view h2 .ico.lg { width: 34px; height: 34px; margin-right: 8px; vertical-align: -6px; }
+.ico.xl { width: 60px; height: 60px; border-radius: 12px; margin: 0; }
+.mr-name .ico { width: 20px; height: 20px; vertical-align: -4px; margin-right: 5px; }
