@@ -122,8 +122,8 @@ h1 span { color: var(--blood2); font-style: italic; }
 .floorplan { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: 1fr 1fr .8fr; gap: 6px;
   padding: 6px; border-radius: 18px; background: #2a1215; border: 2px solid #4a1c22; box-shadow: inset 0 0 30px #000a; aspect-ratio: 1 / 1.15; }
 .floorplan .hall { grid-area: 2 / 2; border-radius: 10px; display: grid; place-items: center; text-align: center; position: relative;
-  background: repeating-linear-gradient(45deg, #140809, #140809 6px, #1c0b0e 6px, #1c0b0e 12px); border: 1px dashed #ffffff22; }
-.floorplan .hall span { font-family: var(--display); font-size: 13px; color: var(--muted); letter-spacing: .08em; }
+  background-color: #140809; background-size: cover; background-position: center 62%; border: 1px solid #ffffff22; }
+.floorplan .hall span { font-family: var(--display); font-size: 14px; color: var(--ink); text-shadow: 0 1px 6px #000, 0 0 2px #000; letter-spacing: .08em; }
 .map-room { position: relative; border-radius: 10px; border: 1px solid #ffffff22; padding: 7px; text-align: left; color: var(--ink);
   display: flex; flex-direction: column; justify-content: space-between; background-color: var(--panel); background-size: cover; background-position: center; overflow: hidden; }
 .map-room.garden { background-color: #0c1a14; border-color: #5fbf8a33; }

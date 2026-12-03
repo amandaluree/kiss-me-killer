@@ -431,7 +431,7 @@
         <h2>Hollowheart Manor</h2>
         <p class="muted">Tap a room to go there. Guests wander as the candles burn.</p>
         <div class="floorplan">
-          <div class="hall${S.here ? '' : ' you'}"><span>Grand Hall</span>${S.here ? '' : '<em class="pin">You</em>'}</div>
+          <div class="hall${S.here ? '' : ' you'}" style="background-image:linear-gradient(rgba(11,5,6,.45),rgba(11,5,6,.7)),url(art/rooms/hall.jpg)"><span>Grand Hall</span>${S.here ? '' : '<em class="pin">You</em>'}</div>
           ${K.ROOMS.map(r => {
             const here = K.SUSPECTS.filter(s => S.positions[s.id] === r.id);
             return `<button class="map-room ${r.id}${S.searched[r.id] ? ' searched' : ''}${S.here === r.id ? ' you' : ''}" data-act="room" data-id="${r.id}" style="grid-area:${K.MANOR.grid[r.id]};background-image:linear-gradient(rgba(11,5,6,.82),rgba(11,5,6,.5) 45%,rgba(11,5,6,.8)),url(art/rooms/${r.id}.jpg)">
