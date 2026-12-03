@@ -591,7 +591,7 @@
         <h3>${here.length ? 'Here with you' : 'Nobody is here'}</h3>
         <div class="here">
           ${here.map(s => `<button class="here-card" data-act="talk" data-id="${s.id}" style="--c:${s.color}">
-            ${portrait(s.id, 'sm')}<span><b>${who(s.id).short}</b><small>${s.role} · ${s.colorName}</small><small class="hearts">${hearts(s.id)}</small></span></button>`).join('')}
+            ${portrait(s.id, 'sm')}<span><b>${who(s.id).short}</b><small>${s.role} · ${s.colorName}</small>${affection(s.id)}</span></button>`).join('')}
         </div>
         <button class="btn ghost" data-act="map">← Back to the map</button>
       </section>`;
@@ -601,7 +601,7 @@
       const id = S.with, s = sus(id), w = who(id), hz = S.hearts[id];
       h = hud() + `<section class="page suspect-view" style="--c:${s.color}">
         ${portrait(id, 'lg')}
-        <div class="nameplate"><small>${s.role} · ${s.colorName}</small><h2>${w.name}</h2><span class="hearts big">${hearts(id)}</span>${temper(id)}</div>
+        <div class="nameplate"><small>${s.role} · ${s.colorName}</small><h2>${w.name}</h2><div class="gauges">${affection(id, true)}${temper(id)}</div></div>
         <p class="bio">${T(s.bio, id)}</p>
         ${S.line ? `<div class="line">${S.line}</div>` : ''}
         ${pendingTest(id) ? (() => { const t = pendingTest(id), q = K.TESTS[id][t.i]; return `<div class="test" role="group" aria-label="Your answer">
@@ -754,6 +754,11 @@
     const words = { f: 'Female', m: 'Male', nb: 'Non-binary' };
     $screen.querySelectorAll('[data-act=gender],[data-act=pick],[data-act=myPr],[data-act=myInto],[data-act=myLook]').forEach(b => b.setAttribute('aria-pressed', b.classList.contains('on')));
     $screen.querySelectorAll('[data-act=gender]').forEach(b => b.setAttribute('aria-label', words[b.dataset.g]));
+  }
+  /* hearts with a label, so it's clear what they measure: red = earned, outline = not yet */
+  function affection(id, big) {
+    const n = S.hearts[id], word = ['Stranger', 'Curious', 'Warming', 'Interested', 'Smitten', 'In love'][n];
+    return `<span class="affection${big ? ' big' : ''}" title="Affection"><small>Affection</small><span class="hearts">${hearts(id)}</span><b>${word}</b></span>`;
   }
   function hearts(id) { const n = S.hearts[id]; return '<span aria-hidden="true">' + '♥'.repeat(n) + '<span class="empty">' + '♡'.repeat(5 - n) + '</span></span><span class="sr-only">' + n + ' of 5 hearts</span>'; }
 

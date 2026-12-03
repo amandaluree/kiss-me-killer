@@ -151,7 +151,7 @@ h1 span { color: var(--blood2); font-style: italic; }
 .here { display: flex; flex-direction: column; gap: 8px; }
 .here-card { display: flex; gap: 12px; align-items: center; text-align: left; background: #170a0ccc; border-radius: 16px; padding: 8px;
   border: 1px solid color-mix(in srgb, var(--c) 45%, transparent); }
-.here-card span { display: flex; flex-direction: column; gap: 2px; }
+.here-card > span { display: flex; flex-direction: column; gap: 2px; align-items: flex-start; }
 .here-card b { font-family: var(--display); font-size: 20px; font-weight: 400; }
 .here-card small { color: var(--muted); font-size: 12px; }
 
@@ -386,7 +386,7 @@ img.ui { display: inline-block; width: 1.25em; height: 1.25em; vertical-align: -
 .hud nav button img.ui { width: 28px; height: 28px; margin: 0 0 2px; }
 .candles .flame img.ui { width: 30px; height: 30px; vertical-align: -6px; }
 .hearts img.ui { width: 1.05em; height: 1.05em; margin: 0 1px; vertical-align: -.15em; }
-.hearts .empty img.ui { opacity: .55; }
+.hearts .empty img.ui { opacity: .9; }
 .btn.flirt img.ui { display: block; width: 34px; height: 34px; margin: 0 auto 4px; }
 .btn img.ui { width: 1.45em; height: 1.45em; vertical-align: -.36em; margin-right: .2em; }
 .btn:disabled img.ui { opacity: .6; }
@@ -407,3 +407,16 @@ img.ui { display: inline-block; width: 1.25em; height: 1.25em; vertical-align: -
 .flirt-pick.used { opacity: .55; border-style: dashed; }
 .guest.you-token .token { box-shadow: 0 0 10px #5a9cff88; }
 .floorplan .hall .tokens { margin-top: 6px; }
+
+/* affection and temper, side by side under a suspect's name */
+.gauges { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-top: 6px; }
+.gauges .temper { margin: 0; }
+.affection { display: inline-flex; align-items: center; gap: 8px; padding: 3px 10px; border-radius: 999px; background: #0b0506c7; font-size: 12px; white-space: nowrap; }
+.affection small { color: var(--muted); letter-spacing: .15em; text-transform: uppercase; font-size: 10px; }
+.affection .hearts { display: inline-flex; align-items: center; }
+.affection b { font-weight: 600; color: var(--red-text); min-width: 64px; text-align: left; }
+.affection.big .hearts img.ui { width: 20px; height: 20px; }
+.here-card .affection { margin-top: 2px; padding: 2px 8px; gap: 6px; }
+.here-card .affection small { display: none; }
+.here-card .affection .hearts img.ui { width: 18px; height: 18px; }
+.here-card .affection b { font-family: inherit; font-size: 13px; font-weight: 600; min-width: 0; }
