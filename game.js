@@ -15,6 +15,7 @@
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 
   let S = null; // game state
+  let sheet = null; // which accusation choice sheet is open: 'suspect' | 'weapon' | 'room'
   let genders = loadGenders();
   let player = loadPlayer();
 
@@ -292,7 +293,9 @@
       N.haptic('light'); save(); render();
     },
     accuse() { S.screen = 'accuse'; S.pick = S.pick || {}; save(); render(); },
-    pick(el) { S.pick[el.dataset.kind] = el.dataset.id; N.haptic('light'); save(); render(); },
+    pick(el) { S.pick[el.dataset.kind] = el.dataset.id; sheet = null; N.haptic('light'); save(); render(); },
+    openSheet(el) { sheet = el.dataset.kind; render(); const on = document.querySelector('.sheet .pick.on') || document.querySelector('.sheet .pick'); on && on.focus(); },
+    closeSheet() { sheet = null; render(); },
     confirmAccuse() {
       const p = S.pick || {};
       if (!p.suspect || !p.weapon || !p.room) return toast('Choose a suspect, a weapon and a room.');
@@ -352,11 +355,13 @@
         <h2>How to play</h2>
         <ol class="howto">
           <li><b>Someone killed the Count.</b> The killer, the weapon and the room are different every game.</li>
+          <li><b>Explore the manor.</b> Tap a room on the map to go there. Guests wander from room to room as the candles burn, so check who's where.</li>
           <li><b>Search rooms</b> for physical evidence. Evidence never lies.</li>
           <li><b>Question suspects.</b> Innocents tell the truth. <em>The killer lies</em>, and sounds exactly like everyone else.</li>
           <li><b>Flirt</b> to earn hearts. Each suspect loves one style and hates another (their bio hints which). At 3♥ they'll confide a second secret.</li>
           <li>Every action burns a <b>candle</b>. At dawn you must accuse.</li>
           <li>If testimony ever clears <em>every</em> weapon or <em>every</em> room, someone lied, and the liar is your killer.</li>
+          <li><b>Slip away.</b> At 5♥, if they aren't angry with you, you can steal away somewhere private. It costs ${K.TRYST_COST} candles. Afterwards they'll whisper something, but the killer whispers lies.</li>
           <li>Solve it with 4♥ or more on an innocent, and you leave together.</li>
           <li><b>Watch their temper.</b> Flirt in the style someone hates and they'll warn you. Push them too far and they'll kill you. A style they love calms them down. Some fuses are shorter than others.</li>
         </ol>
@@ -527,13 +532,29 @@
       const dawn = scr === 'dawn' || S.candles === 0;
       h = (dawn ? '' : hud()) + `<section class="page accuse">
         ${dawn ? '<h2>🌅 Dawn</h2><p class="muted">The last candle gutters out. The doors unlock. Name the killer before they walk free.</p>' : '<h2>Make your accusation</h2><p class="muted">You only get one. Choose carefully.</p>'}
-        ${pickRow('suspect', K.SUSPECTS, x => `${portrait(x.id, 'xs')}<span style="color:color-mix(in srgb, ${x.color} 72%, #fff)">${who(x.id).short}</span>`)}
-        ${pickRow('weapon', K.WEAPONS, x => `<em>${x.icon}</em><span>${x.name}</span>`)}
-        ${pickRow('room', K.ROOMS, x => `<em>${x.icon}</em><span>${x.name}</span>`)}
-        <p class="verdict">${p.suspect ? who(p.suspect).short : '…'}, with the ${p.weapon ? byId(K.WEAPONS, p.weapon).name : '…'}, in the ${p.room ? byId(K.ROOMS, p.room).name : '…'}.</p>
+        <div class="verdict-build">
+          ${slot('suspect', 'Who did it?', p.suspect && `${portrait(p.suspect, 'xs')}<b style="color:color-mix(in srgb, ${sus(p.suspect).color} 72%, #fff)">${who(p.suspect).short}</b>`)}
+          <span class="joiner">with the</span>
+          ${slot('weapon', 'Which weapon?', p.weapon && `<em>${byId(K.WEAPONS, p.weapon).icon}</em><b>${byId(K.WEAPONS, p.weapon).name}</b>`)}
+          <span class="joiner">in the</span>
+          ${slot('room', 'Which room?', p.room && `<em>${byId(K.ROOMS, p.room).icon}</em><b>${byId(K.ROOMS, p.room).name}</b>`)}
+        </div>
         <button class="btn primary" data-act="confirmAccuse">⚖️ I accuse</button>
         <button class="btn ghost" data-act="notebook">Check my notes first</button>
       </section>`;
+      if (sheet) {
+        const kinds = {
+          suspect: ['Who did it?', K.SUSPECTS, x => `${portrait(x.id, 'xs')}<span style="color:color-mix(in srgb, ${x.color} 72%, #fff)">${who(x.id).short}</span>`],
+          weapon: ['With which weapon?', K.WEAPONS, x => `<em>${x.icon}</em><span>${x.name}</span>`],
+          room: ['In which room?', K.ROOMS, x => `<em>${x.icon}</em><span>${x.name}</span>`],
+        };
+        const [q, list, label] = kinds[sheet];
+        h += `<div class="sheet-back" data-act="closeSheet"></div>
+          <div class="sheet" role="dialog" aria-modal="true" aria-label="${q}">
+            <div class="sheet-head"><h3>${q}</h3><button class="sheet-x" data-act="closeSheet" aria-label="Close">✕</button></div>
+            <div class="sheet-grid">${list.map(x => `<button class="pick ${S.pick[sheet] === x.id ? 'on' : ''}" data-act="pick" data-kind="${sheet}" data-id="${x.id}">${label(x)}</button>`).join('')}</div>
+          </div>`;
+      }
     }
 
     else if (scr === 'ending') {
@@ -593,6 +614,9 @@
     }).join('')}</div>`;
   }
 
+  function slot(kind, empty, chosen) {
+    return `<button class="slot ${chosen ? 'set' : ''}" data-act="openSheet" data-kind="${kind}">${chosen || `<i>?</i><span>${empty}</span>`}<small aria-hidden="true">▾</small></button>`;
+  }
   function pickRow(kind, list, label) {
     return `<div class="pick-row">${list.map(x => `<button class="pick ${S.pick[kind] === x.id ? 'on' : ''}" data-act="pick" data-kind="${kind}" data-id="${x.id}">${label(x)}</button>`).join('')}</div>`;
   }

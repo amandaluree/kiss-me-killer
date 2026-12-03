@@ -19,14 +19,17 @@ Save whatever ChatGPT gives you (PNG is fine). To shrink new art for the app, ru
 | Portraits (18) ✅ done | Tall 2:3 (1024 × 1536) | PNG is fine; it gets converted to JPG in `art/suspects/` |
 | Rooms (6) and title (1) | Tall 2:3 (1024 × 1536) is fine; the game crops it | JPG in `art/rooms/`, `art/title.jpg` |
 | Intimacy spaces (6) | Tall 2:3 (1024 × 1536) | JPG in `art/spaces/` |
-| Your look (9) | Square (1024 × 1024) | JPG in `art/player/` |
+| Your look (9) ✅ done | Square (1024 × 1024) | JPG in `art/player/` |
+| Weapon and room icons (12) | Square (512 × 512 or bigger) | PNG; converted into `art/icons/` |
 | App icon (1) | Square (1024 × 1024) | PNG at `resources/icon.png` |
 
 ---
 
 ## Portraits
 
-Every suspect has a **signature color**, like the pieces in a board game. Their outfit and lighting use it, so you can tell them apart at a glance.
+Every suspect has a **signature color**, like the pieces in a board game. Their outfit uses it, so you can tell them apart at a glance.
+
+**Style:** bold flat illustration, black ink linework, a limited palette of black, cream and the suspect's color, on a black background. Full body in a dynamic, characterful pose (lounging, perched, mid-bow). Use one chat for all 18 so the style stays consistent.
 
 | Suspect | Color |
 |---|---|
@@ -43,7 +46,7 @@ The look is **flirty and alluring, never explicit**: confident poses, teasing sm
 
 ### Fallen Angel (Ivory)
 **`angel-f.png`**
-> Flirty dark fantasy romance portrait of a fallen angel woman with silver hair, big black wings and a cracked gold halo, in an off-shoulder ivory gown, teasing half-smile. Soft ivory rim light, black background. Fully clothed, tasteful. Tall vertical image, no text.
+> Flirty dark fantasy romance full-body illustration of a fallen angel woman with silver hair, big black wings and a cracked gold halo, in an off-shoulder ivory gown, teasing half-smile. Bold flat illustration, black ink linework, limited palette of black, cream and ivory, black background. Fully clothed, tasteful. Tall vertical image, no text.
 
 **`angel-m.png`**
 > Same character, now as a man with dark shoulder-length hair in an ivory shirt open at the collar.
@@ -53,7 +56,7 @@ The look is **flirty and alluring, never explicit**: confident poses, teasing sm
 
 ### Outlaw (Ember orange)
 **`rebel-f.png`**
-> Flirty dark fantasy romance portrait of a butch biker woman with a short dark undercut, strong arms and tattoos, black leather jacket over a burnt-orange tank top, cocky smirk. Orange firelight rim light, black background. Fully clothed, tasteful. Tall vertical image, no text.
+> Flirty dark fantasy romance full-body illustration of a butch biker woman with a short dark undercut, strong arms and tattoos, black leather jacket over a burnt-orange tank top, cocky smirk. Bold flat illustration, black ink linework, limited palette of black, cream and burnt orange, black background. Fully clothed, tasteful. Tall vertical image, no text.
 
 **`rebel-m.png`**
 > Same character, now as a big bearded bear of a man, broad and hairy-chested, leather vest over a burnt-orange shirt, warm grin.
@@ -63,7 +66,7 @@ The look is **flirty and alluring, never explicit**: confident poses, teasing sm
 
 ### Killer Clown (Violet)
 **`clown-f.png`**
-> Flirty dark fantasy romance portrait of a sinister, playful clown woman with white face paint and a painted black tear, in a violet-and-black corseted harlequin costume, winking. Violet rim light, black background. Fully clothed, tasteful. Tall vertical image, no text.
+> Flirty dark fantasy romance full-body illustration of a sinister, playful clown woman with white face paint and a painted black tear, in a violet-and-black corseted harlequin costume, winking. Bold flat illustration, black ink linework, limited palette of black, cream and violet, black background. Fully clothed, tasteful. Tall vertical image, no text.
 
 **`clown-m.png`**
 > Same character, now as a lean man with slicked-back black hair in a violet harlequin suit.
@@ -73,7 +76,7 @@ The look is **flirty and alluring, never explicit**: confident poses, teasing sm
 
 ### Vampire Heir (Scarlet)
 **`vampire-f.png`**
-> Flirty dark fantasy romance portrait of a glamorous femme vampire woman with pale skin, red eyes, red lips and black pinned-up curls, in an off-shoulder scarlet 18th-century gown with rubies, holding a lace fan, sultry gaze. Scarlet rim light, black background. Fully clothed, tasteful. Tall vertical image, no text.
+> Flirty dark fantasy romance full-body illustration of a glamorous femme vampire woman with pale skin, red eyes, red lips and black pinned-up curls, in an off-shoulder scarlet 18th-century gown with rubies, holding a lace fan, sultry gaze. Bold flat illustration, black ink linework, limited palette of black, cream and scarlet, black background. Fully clothed, tasteful. Tall vertical image, no text.
 
 **`vampire-m.png`**
 > Same character, now as a slender, pretty young man who looks nineteen, with soft dark curls and a choirboy face, in a scarlet 17th-century coat with a loosened lace collar, knowing smile. He is an adult.
@@ -83,7 +86,7 @@ The look is **flirty and alluring, never explicit**: confident poses, teasing sm
 
 ### Unseelie Royal (Emerald)
 **`fae-f.png`**
-> Flirty dark fantasy romance portrait of a fae princess with pointed ears, long dark hair and a crown of black thorns, in an emerald gown of leaves, mischievous smile. Emerald rim light, black background. Fully clothed, tasteful. Tall vertical image, no text.
+> Flirty dark fantasy romance full-body illustration of a fae princess with pointed ears, long dark hair and a crown of black thorns, in an emerald gown of leaves, mischievous smile. Bold flat illustration, black ink linework, limited palette of black, cream and emerald green, black background. Fully clothed, tasteful. Tall vertical image, no text.
 
 **`fae-m.png`**
 > Same character, now as a fae prince with long black hair in a fitted emerald velvet coat.
@@ -93,7 +96,7 @@ The look is **flirty and alluring, never explicit**: confident poses, teasing sm
 
 ### Werewolf (Gold)
 **`wolf-f.png`**
-> Flirty dark fantasy romance portrait of a butch werewolf woman with a short messy auburn crop, muscular arms and glowing gold eyes, in work boots, a rolled-sleeve shirt and a mustard-gold waistcoat, shy smile. Gold rim light, big blood-red moon behind her, black background. Fully clothed, tasteful. Tall vertical image, no text.
+> Flirty dark fantasy romance full-body illustration of a butch werewolf woman with a short messy auburn crop, muscular arms and glowing gold eyes, in work boots, a rolled-sleeve shirt and a mustard-gold waistcoat, shy smile. Bold flat illustration, black ink linework, limited palette of black, cream and mustard gold, big blood-red moon behind her, black background. Fully clothed, tasteful. Tall vertical image, no text.
 
 **`wolf-m.png`**
 > Same character, now as a big, soft-hearted bear of a man with a full beard and a hairy chest, shirt unbuttoned at the collar.
@@ -185,6 +188,61 @@ These show where you slip away with a suspect. Each shows the room just after tw
 
 **`title.jpg`**
 > Gothic manor on a cliff under a giant blood-red moon, a white masquerade mask on black velvet in the foreground. Dark fantasy painting. Tall vertical image, empty dark sky at the top, no text.
+
+## Suspect icons
+
+Square close-ups for the map and lists. These are already done (`art/faces/`). To redo one:
+
+> Same style as the portrait, square, head and shoulders only, the face filling most of the frame, on a solid flat {color} background. No text.
+
+Save as `<suspect>-<f|m|nb>.png` at 256 × 256 or bigger, then: `powershell -ExecutionPolicy Bypass -File scriptscompress-art.ps1 -From <folder> -To artaces -MaxWidth 256`
+
+## Weapon and room icons
+
+Twelve small icons for the accusation sheet, the notebook and room labels, in place of emoji. Same flat ink style as the suspects so everything matches. Objects and places get **no people**.
+
+- Weapons go on **solid blood red** (#a3121f) with cream and black ink.
+- Rooms go on **solid parchment** (#e8dcc4) with black ink and one accent color.
+
+Start a new chat with the first prompt, then send the rest one at a time.
+
+**`weapon-dagger.png`**
+> Square icon in bold flat illustration style, black ink linework, cream and black on a solid blood-red background (#a3121f): an ornate silver dagger, point down, a single drop of blood on the tip. Centered, simple, readable at small sizes. No text.
+
+**`weapon-rose.png`**
+> Same style and background: a wilting nightshade rose with dark purple petals and thorny stem.
+
+**`weapon-garrote.png`**
+> Same style and background: a coiled velvet ribbon garrote with two small wooden handles.
+
+**`weapon-chain.png`**
+> Same style and background: a heavy iron chain in a loose coil, one broken link.
+
+**`weapon-candelabra.png`**
+> Same style and background: a three-armed gothic candelabra with dripping candles and an eerie flame.
+
+**`weapon-chalice.png`**
+> Same style and background: a jeweled golden chalice, dark wine spilling over the rim.
+
+**`room-ballroom.png`**
+> Square icon in bold flat illustration style, black ink linework on a solid parchment background (#e8dcc4), with blood-red accents: a pair of masquerade masks, one smiling, one weeping, crossed with a ribbon. Centered, simple, readable at small sizes. No people, no text.
+
+**`room-crypt.png`**
+> Same style and background, with stone-grey accents: a stone coffin with its lid slightly open.
+
+**`room-garden.png`**
+> Same style and background, with blood-red and green accents: a black rose on a thorny stem curling through a hedge arch.
+
+**`room-library.png`**
+> Same style and background, with deep green accents: a stack of old leather books with a candle on top.
+
+**`room-chapel.png`**
+> Same style and background, with blood-red accents: a gothic arched stained-glass window.
+
+**`room-tower.png`**
+> Same style and background, with gold accents: a large bronze bell hanging from a wooden beam.
+
+To add them, save the PNGs in one folder and send them to Claude. They go into `art/icons/`.
 
 ## App icon
 
