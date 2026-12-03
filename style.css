@@ -56,7 +56,7 @@ h1 span { color: var(--blood2); font-style: italic; }
 .tag { text-shadow: 0 1px 10px #000, 0 0 2px #000; color: var(--muted); font-size: 17px; margin: 16px 0 28px; font-style: italic; }
 .stack { display: flex; flex-direction: column; gap: 10px; }
 
-.prologue { cursor: pointer; padding: 0 28px calc(48px + var(--safe-bot)); }
+.prologue { cursor: pointer; padding: 0 20px calc(18px + var(--safe-bot)); }
 .pro-text { position: relative; font-size: 21px; line-height: 1.5; text-shadow: 0 2px 12px #000; animation: fade .6s; }
 .tap { position: relative; color: var(--muted); font-size: 13px; text-align: center; letter-spacing: .2em; }
 @keyframes fade { from { opacity: 0; transform: translateY(8px); } }
@@ -289,3 +289,8 @@ h1 span { color: var(--blood2); font-style: italic; }
 .suspect-view .nameplate { background: #0b0506c7; padding: 8px 14px 10px; border-radius: 14px; }
 .space-card b, .space-card small { background: #0b0506c7; padding: 2px 6px; border-radius: 6px; width: fit-content; }
 .btn.ghost { background-color: #0b0506c7; }
+/* prologue fills the whole phone: the art runs edge to edge, the text rests at the bottom */
+.prologue { min-height: 100svh; }
+.prologue .title-art.inside { bottom: 0; aspect-ratio: auto; background-size: cover; background-position: center 30%;
+  background-image: linear-gradient(180deg, #0b050600 55%, #0b0506b0 100%), url(art/rooms/hall.jpg); }
+.prologue .tap { margin-top: 10px; }
