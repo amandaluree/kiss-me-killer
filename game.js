@@ -16,6 +16,7 @@
 
   let S = null; // game state
   let sheet = null; // which accusation choice sheet is open: 'suspect' | 'weapon' | 'room'
+  let flirtOpen = false; // the flirt-style sheet on a suspect's screen
   let genders = loadGenders();
   let player = loadPlayer();
 
@@ -290,6 +291,7 @@
     },
     flirt(el) {
       const id = S.with, s = sus(id), style = el.dataset.style;
+      flirtOpen = false;
       if (pendingTest(id)) return;
       const gain = style === s.likes ? 2 : style === s.hates ? 0 : 1;
       const before = S.hearts[id];
@@ -303,7 +305,7 @@
       S.line += beats(id, before);
       if (style === s.hates) S.line += warnBeat(id, T(K.DANGER[id].warn[warnLevel(id)], id));
       N.haptic(gain === 2 ? 'heavy' : style === s.hates ? 'heavy' : 'light');
-      spend(); save(); render();
+      save(); render(); // flirting is free: the price is their temper
     },
     /* they turned the question back on you */
     answer(el) {
@@ -376,6 +378,8 @@
     pick(el) { S.pick[el.dataset.kind] = el.dataset.id; sheet = null; N.haptic('light'); save(); render(); },
     openSheet(el) { sheet = el.dataset.kind; render(); const on = document.querySelector('.sheet .pick.on') || document.querySelector('.sheet .pick'); on && on.focus(); },
     closeSheet() { sheet = null; render(); },
+    openFlirt() { if (pendingTest(S.with)) return; flirtOpen = true; render(); const b = document.querySelector('.flirt-sheet .flirt-pick'); b && b.focus(); },
+    closeFlirt() { flirtOpen = false; render(); },
     confirmAccuse() {
       const p = S.pick || {};
       if (!p.suspect || !p.weapon || !p.room) return toast('Choose a suspect, a weapon and a room.');
@@ -467,8 +471,8 @@
           <li><b>Explore the manor.</b> Tap a room on the map to go there. Guests wander from room to room as the candles burn, so check who's where.</li>
           <li><b>Search rooms</b> for physical evidence. Evidence never lies.</li>
           <li><b>Question suspects.</b> Innocents tell the truth. <em>The killer lies</em>, and sounds exactly like everyone else.</li>
-          <li><b>Flirt</b> to earn hearts. Each suspect loves one style and hates another (their bio hints which). At 3♥ they'll confide a second secret.</li>
-          <li>Every action burns a <b>candle</b>. At dawn you must accuse.</li>
+          <li><b>Flirt</b> to earn hearts. It's free, but each suspect loves one style and hates another (their bio hints which), and the wrong one costs you. At 3♥ they'll confide a second secret.</li>
+          <li>Searching, questioning and secrets burn a <b>candle</b>. At dawn you must accuse.</li>
           <li>If testimony ever clears <em>every</em> weapon or <em>every</em> room, someone lied, and the liar is your killer.</li>
           <li><b>Slip away.</b> At 5♥, if they aren't angry with you, you can steal away somewhere private. It costs ${K.TRYST_COST} candles. Afterwards they'll whisper something, but the killer whispers lies.</li>
           <li>Solve it with 4♥ or more on an innocent, and you leave together.</li>
@@ -592,15 +596,19 @@
           <small class="muted">Choose your words carefully.</small></div>`; })() : `
         <div class="actions">
           <button class="btn" data-act="question" ${S.questioned[id] ? 'disabled' : ''}>${S.questioned[id] ? 'Already questioned' : '❓ Question · 1 🕯️'}</button>
-          <div class="flirts">
-            ${Object.entries(K.FLIRTS).map(([k, f]) => `<button class="btn flirt" data-act="flirt" data-style="${k}">${f.icon} ${f.label}<small>${f.hint}</small></button>`).join('')}
-          </div>
+          <button class="btn flirt-open" data-act="openFlirt">♥ Flirt<small>Free, but pick the style they like.</small></button>
           <button class="btn primary" data-act="confide" ${S.confided[id] || hz < 3 ? 'disabled' : ''}>
             ${S.confided[id] ? 'Secret shared' : hz < 3 ? '🔒 Confide (needs ♥♥♥)' : '🗝️ Ask for a secret · 1 🕯️'}</button>
           ${K.TRYST && K.TRYST[id] ? `<button class="btn tryst-btn" data-act="slipAway" ${canTryst(id) ? '' : 'disabled'}>${
             S.tryst && S.tryst[id] ? '☾ A night to remember' : hz < 5 ? '🔒 Slip away together (needs ♥♥♥♥♥)' : (S.anger && S.anger[id]) ? '🔪 Too angry to slip away' : S.candles <= K.TRYST_COST ? '🕯️ Not enough night left' : `☾ Slip away together · ${K.TRYST_COST} 🕯️`}</button>` : ''}
         </div>
         <button class="btn ghost" data-act="room" data-id="${S.here}">← Back to the ${byId(K.ROOMS, S.here).name}</button>`}
+        ${flirtOpen && !pendingTest(id) ? `<div class="sheet-back" data-act="closeFlirt"></div>
+          <div class="sheet flirt-sheet" role="dialog" aria-modal="true" aria-label="How do you flirt?">
+            <div class="sheet-head"><h3>How do you flirt?</h3><button class="sheet-x" data-act="closeFlirt" aria-label="Close">✕</button></div>
+            <p class="muted small">Flirting is free. The style they love wins ♥♥ and calms them. The one they hate wins nothing and raises their temper.</p>
+            ${Object.entries(K.FLIRTS).map(([k, f]) => `<button class="flirt-pick" data-act="flirt" data-style="${k}">${f.icon}<span><b>${f.label}</b><small>${f.hint}</small></span></button>`).join('')}
+          </div>` : ''}
       </section>`;
     }
 
@@ -690,9 +698,15 @@
       } else if (e.win) {
         body = `<div class="line">${T(ks.reveal, k)}</div>`;
         if (e.love) {
-          title = 'A love that survived the night';
-          body += `<div class="pair big">${playerFace('lg')}${portrait(e.love, 'lg')}</div><div class="line romance">${T(sus(e.love).romance, e.love)}</div>`;
-          fresh = unlockPage(`love:${e.love}:${S.genders[e.love]}`, { kind: 'love', id: e.love, g: S.genders[e.love], title: 'A Love That Survived the Night', paras: [T(sus(e.love).romance, e.love)] });
+          const L = e.love, ch = K.ENDING && K.ENDING[L], romance = T(sus(L).romance, L);
+          title = ch ? T(ch.title, L) : 'A love that survived the night';
+          body += `<div class="pair big">${playerFace('lg')}${portrait(L, 'lg')}</div><div class="line romance">${romance}</div>`;
+          const paras = ch ? T(ch.scene, L).split(/\n\n+/) : [];
+          if (ch) body += `<div class="death-chapter love-chapter">${paras.map(p => `<p>${p}</p>`).join('')}</div>
+              <div class="fade-black" aria-hidden="true"><span>❦</span></div>
+              <div class="afterglow"><small>Afterwards</small>${T(ch.after, L)}</div>`;
+          fresh = unlockPage(`love:${L}:${S.genders[L]}`, { kind: 'love', id: L, g: S.genders[L], rank: ch ? 2 : 1,
+            title: ch ? title : 'A Love That Survived the Night', paras: [romance].concat(paras), after: ch ? T(ch.after, L) : '' });
           if (S.tryst && S.tryst[e.love]) body += `<div class="line">Neither of you ever tells anyone about ${byId(K.SPACES, S.tryst[e.love]).name.replace(/^The /, 'the ')}. Neither of you ever forgets it.</div>`;
         } else if (e.lovedKiller) {
           title = 'Justice, alone';
@@ -780,6 +794,7 @@
     if (!el || el.disabled) return;
     if (S && S.candles <= 0 && ['map', 'room', 'talk', 'search', 'question', 'flirt', 'confide'].includes(el.dataset.act)) { S.screen = 'dawn'; return render(); }
     const fn = A[el.dataset.act];
+    if (!['openFlirt', 'flirt'].includes(el.dataset.act)) flirtOpen = false;
     if (fn) fn(el);
   });
 

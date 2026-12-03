@@ -395,3 +395,12 @@ img.ui { display: inline-block; width: 1.25em; height: 1.25em; vertical-align: -
 .you-face .you-sigil img.ui { width: 28px; height: 28px; }
 .portrait.lg .you-sigil img.ui { width: 56px; height: 56px; }
 .hearts.big img.ui { width: 22px; height: 22px; }
+
+/* one Flirt button that opens a sheet of styles */
+.btn.flirt-open small { display: block; font-size: 12px; color: var(--muted); font-weight: 400; margin-top: 2px; }
+.flirt-sheet .muted.small { margin: -4px 0 12px; }
+.flirt-pick { display: flex; align-items: center; gap: 14px; width: 100%; padding: 12px 14px; margin-bottom: 8px; border-radius: 14px; background: var(--panel); border: 1px solid #ffffff1a; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.flirt-pick:hover, .flirt-pick:focus-visible { border-color: var(--gold); }
+.flirt-pick img.ui { width: 44px; height: 44px; margin: 0; flex: none; }
+.flirt-pick b { display: block; font-size: 18px; }
+.flirt-pick small { color: var(--muted); font-size: 14px; }
