@@ -45,8 +45,8 @@
 
   /* The player: their pronouns and who they're into. */
   function loadPlayer() {
-    try { const p = JSON.parse(localStorage.getItem(PLAYER)); if (p && p.pr && p.into && p.into.length) return p; } catch (e) {}
-    return { pr: 'f', into: ['m', 'f', 'nb'] };
+    try { const p = JSON.parse(localStorage.getItem(PLAYER)); if (p && p.pr && p.into && p.into.length) { if (!p.look) p.look = p.pr + '1'; return p; } } catch (e) {}
+    return { pr: 'f', into: ['m', 'f', 'nb'], look: 'f1' };
   }
   function savePlayer() { localStorage.setItem(PLAYER, JSON.stringify(player)); }
   const playerPr = () => (S && S.player ? S.player.pr : player.pr);
@@ -76,6 +76,11 @@
       <span class="sigil">${s.sigil}</span>
       ${small ? faceImg(id, g) : `<img src="art/suspects/${id}-${g}.jpg" alt="" onerror="this.remove()">`}
     </div>`;
+  }
+  /* the player's own portrait (art/player), with a mask when the art isn't there yet */
+  function playerFace(cls, look) {
+    const l = look || (S && S.player ? S.player.look : player.look) || (playerPr() + '1');
+    return `<div class="portrait ${cls || 'sm'} you-face"><span class="sigil">🎭</span><img src="art/player/${l}.jpg" alt="" onerror="this.remove()"></div>`;
   }
   /* small spaces use a close-up of the face (art/faces), falling back to the full portrait */
   function faceImg(id, g) {
@@ -366,6 +371,9 @@
         <h3>Your pronouns</h3>
         <div class="choice-row">${Object.entries(PR).map(([g, l]) =>
           `<button class="choice ${player.pr === g ? 'on' : ''}" data-act="myPr" data-g="${g}">${l}</button>`).join('')}</div>
+        <h3>Your look</h3>
+        <div class="look-row" role="group" aria-label="Your look">${K.LOOKS.slice().sort((a, b) => (b.g === player.pr) - (a.g === player.pr)).map(l =>
+          `<button class="look ${player.look === l.id ? 'on' : ''}" data-act="myLook" data-id="${l.id}">${playerFace('sm', l.id)}<span>${l.label}</span></button>`).join('')}</div>
         <h3>Who catches your eye?</h3>
         <p class="muted small">Pick any. Your suspects start out as people you're into, and you can still change any of them.</p>
         <div class="choice-row">${Object.entries(INTO).map(([g, l]) =>
@@ -376,7 +384,7 @@
     } else if (menuScreen === 'cast') {
       h = `<section class="page cast">
         <h2>Your suspects</h2>
-        <p class="muted">Choose who they are. Names, pronouns and portraits change with your pick. <button class="linkish" data-act="newCase">You: ${K.PRONOUNS[player.pr].they}/${K.PRONOUNS[player.pr].them} ✎</button></p>
+        <p class="muted">Choose who they are. Names, pronouns and portraits change with your pick. <button class="linkish you-link" data-act="newCase">${playerFace('xs')}You: ${K.PRONOUNS[player.pr].they}/${K.PRONOUNS[player.pr].them} ✎</button></p>
         <div class="all-row">All:
           <button class="chip" data-act="allCast" data-g="f">Female</button>
           <button class="chip" data-act="allCast" data-g="m">Male</button>
@@ -480,7 +488,7 @@
     else if (scr === 'tryst') {
       const id = S.with, s = sus(id), t = K.TRYST[id];
       h = hud() + `<section class="page tryst-view" style="--c:${s.color}">
-        <div class="tryst-head">${portrait(id, 'sm')}<div class="line romance">${T(t.invite, id)}</div></div>
+        <div class="tryst-head"><div class="pair">${playerFace('sm')}${portrait(id, 'sm')}</div><div class="line romance">${T(t.invite, id)}</div></div>
         <h3>Where will you go?</h3>
         <div class="spaces">${K.SPACES.map(sp => `<button class="space-card" data-act="trystGo" data-space="${sp.id}" style="background-image:linear-gradient(rgba(11,5,6,.35),rgba(11,5,6,.92) 70%),url(art/spaces/${sp.id}.jpg)">
           <span class="sp-icon">${sp.icon}</span><b>${sp.name}</b><small>${sp.desc}</small></button>`).join('')}</div>
@@ -542,7 +550,7 @@
         body = `<div class="line">${T(ks.reveal, k)}</div>`;
         if (e.love) {
           title = 'A love that survived the night';
-          body += `${portrait(e.love, 'lg')}<div class="line romance">${T(sus(e.love).romance, e.love)}</div>`;
+          body += `<div class="pair big">${playerFace('lg')}${portrait(e.love, 'lg')}</div><div class="line romance">${T(sus(e.love).romance, e.love)}</div>`;
           if (S.tryst && S.tryst[e.love]) body += `<div class="line">Neither of you ever tells anyone about ${byId(K.SPACES, S.tryst[e.love]).name.replace(/^The /, 'the ')}. Neither of you ever forgets it.</div>`;
         } else if (e.lovedKiller) {
           title = 'Justice, alone';
@@ -572,7 +580,7 @@
   /* screen readers: say which toggles are on, and what the gender letters mean */
   function a11y() {
     const words = { f: 'Female', m: 'Male', nb: 'Non-binary' };
-    $screen.querySelectorAll('[data-act=gender],[data-act=pick],[data-act=myPr],[data-act=myInto]').forEach(b => b.setAttribute('aria-pressed', b.classList.contains('on')));
+    $screen.querySelectorAll('[data-act=gender],[data-act=pick],[data-act=myPr],[data-act=myInto],[data-act=myLook]').forEach(b => b.setAttribute('aria-pressed', b.classList.contains('on')));
     $screen.querySelectorAll('[data-act=gender]').forEach(b => b.setAttribute('aria-label', words[b.dataset.g]));
   }
   function hearts(id) { const n = S.hearts[id]; return '<span aria-hidden="true">' + '♥'.repeat(n) + '<span class="empty">' + '♡'.repeat(5 - n) + '</span></span><span class="sr-only">' + n + ' of 5 hearts</span>'; }
@@ -594,7 +602,12 @@
   A.title = () => { S = null; menuScreen = 'title'; renderMenu(); };
   A.newCase = () => { S = null; menuScreen = 'you'; renderMenu(); };
   A.toCast = () => { menuScreen = 'cast'; renderMenu(); };
-  A.myPr = el => { player.pr = el.dataset.g; savePlayer(); N.haptic('light'); renderMenu(); };
+  A.myPr = el => {
+    const was = player.pr; player.pr = el.dataset.g;
+    if (!player.look || player.look === was + '1') player.look = player.pr + '1';
+    savePlayer(); N.haptic('light'); renderMenu();
+  };
+  A.myLook = el => { player.look = el.dataset.id; savePlayer(); N.haptic('light'); renderMenu(); };
   A.myInto = el => {
     const g = el.dataset.g, i = player.into.indexOf(g);
     if (i >= 0) { if (player.into.length > 1) player.into.splice(i, 1); } else player.into.push(g);

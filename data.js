@@ -739,6 +739,14 @@ KMK.ROOMS = [
   { id: 'tower',    name: 'Bell Tower',  icon: '🔔', desc: 'The bell that rang midnight, a long drop, a cold wind that whispers names.' },
 ];
 
+/* The player's look: nine head-and-shoulders portraits (art/player/<id>.jpg), three per gender.
+   Any player can pick any look; the ones matching their pronouns are shown first. */
+KMK.LOOKS = [
+  { id: 'f1', g: 'f', label: 'Femme' },     { id: 'f2', g: 'f', label: 'Butch' },      { id: 'f3', g: 'f', label: 'Curvy' },
+  { id: 'm1', g: 'm', label: 'Bear' },      { id: 'm2', g: 'm', label: 'Pretty boy' }, { id: 'm3', g: 'm', label: 'Silver fox' },
+  { id: 'nb1', g: 'nb', label: 'Sharp' },   { id: 'nb2', g: 'nb', label: 'Soft' },     { id: 'nb3', g: 'nb', label: 'Striking' },
+];
+
 /* Floor plan of Hollowheart Manor (a 3-column grid; the Grand Hall in the middle opens onto every room).
    Guests wander only through DOORS, one room at a time. */
 KMK.MANOR = {
