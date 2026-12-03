@@ -105,7 +105,7 @@
     const hearts = {}; K.SUSPECTS.forEach(s => hearts[s.id] = 0);
     S = {
       v: 1, genders: Object.assign({}, genders), player: Object.assign({}, player), solution, roomCards, susCards,
-      candles: K.CANDLES, searched: {}, questioned: {}, confided: {}, hearts,
+      candles: K.CANDLES, searched: {}, questioned: {}, confided: {}, hearts, anger: {},
       clues: [], marks: {}, positions: {}, here: null, with: null, line: null, screen: 'prologue', page: 0, ending: null,
     };
     scatter();
@@ -187,10 +187,23 @@
       const gain = style === s.likes ? 2 : style === s.hates ? 0 : 1;
       const before = S.hearts[id];
       S.hearts[id] = Math.min(5, before + gain);
+      // danger: the hated style raises their temper; the style they love calms it
+      S.anger = S.anger || {};
+      const fuse = id === S.solution.suspect ? K.FUSE.killer : K.FUSE.innocent;
+      if (style === s.hates) S.anger[id] = (S.anger[id] || 0) + 1;
+      else if (style === s.likes && S.anger[id]) S.anger[id]--;
+      if ((S.anger[id] || 0) >= fuse) {
+        S.ending = { dead: true, by: id, win: false, right: 0 };
+        S.screen = 'ending'; N.haptic('heavy'); save(); return render();
+      }
       S.line = T(s.flirt[style], id) + `<div class="gain ${gain ? '' : 'bad'}">${gain ? '+' + '♥'.repeat(gain) : 'no effect'}</div>`;
       // story beats: each suspect opens up a little more at 1, 3 and 5 hearts
       for (const t of [1, 3, 5]) if (s.arc && s.arc[t] && before < t && S.hearts[id] >= t) S.line += `<div class="beat"><small>${'♥'.repeat(t)}</small>${T(s.arc[t], id)}</div>`;
-      N.haptic(gain === 2 ? 'heavy' : 'light');
+      if (style === s.hates) {
+        const level = fuse - S.anger[id] <= 1 ? 2 : 1; // the last strike before they snap gets the final warning
+        S.line += `<div class="warn-beat lvl${level}"><small>${level === 2 ? '🔪 Final warning' : '🔪 Warning'}</small>${T(K.DANGER[id].warn[level], id)}</div>`;
+      }
+      N.haptic(gain === 2 ? 'heavy' : style === s.hates ? 'heavy' : 'light');
       spend(); save(); render();
     },
     confide() {
@@ -278,6 +291,7 @@
           <li>Every action burns a <b>candle</b>. At dawn you must accuse.</li>
           <li>If testimony ever clears <em>every</em> weapon or <em>every</em> room, someone lied, and the liar is your killer.</li>
           <li>Solve it with 4♥ or more on an innocent, and you leave together.</li>
+          <li><b>Watch their temper.</b> Flirt in the style someone hates and they'll warn you. Push them too far and they'll kill you. A style they love calms them down. Some fuses are shorter than others.</li>
         </ol>
         <button class="btn primary" data-act="title">Back</button>
       </section>`;
@@ -382,7 +396,7 @@
       const id = S.with, s = sus(id), w = who(id), hz = S.hearts[id];
       h = hud() + `<section class="page suspect-view" style="--c:${s.color}">
         ${portrait(id, 'lg')}
-        <div class="nameplate"><small>${s.role} · ${s.colorName}</small><h2>${w.name}</h2><span class="hearts big">${hearts(id)}</span></div>
+        <div class="nameplate"><small>${s.role} · ${s.colorName}</small><h2>${w.name}</h2><span class="hearts big">${hearts(id)}</span>${(S.anger && S.anger[id]) ? `<span class="temper" title="Temper">${'🔪'.repeat(S.anger[id])}</span>` : ''}</div>
         <p class="bio">${T(s.bio, id)}</p>
         ${S.line ? `<div class="line">${S.line}</div>` : ''}
         <div class="actions">
@@ -435,7 +449,12 @@
       const e = S.ending, sol = S.solution, k = sol.suspect, ks = sus(k);
       const solTxt = `${who(k).name}, with the ${byId(K.WEAPONS, sol.weapon).name}, in the ${byId(K.ROOMS, sol.room).name}.`;
       let title, body;
-      if (e.win) {
+      if (e.dead) {
+        const by = e.by, real = by === k;
+        title = 'You didn\'t survive the night';
+        body = `<p class="muted">You pushed ${who(by).short} too far.</p>${portrait(by, 'lg')}<div class="line doom">${T(K.DANGER[by].kill, by)}</div>`
+          + `<div class="line">${real ? `It was ${who(k).short} all along: ${solTxt} You found the killer. It just found you first.` : `${who(by).short} wasn't even the killer. It was ${solTxt} They slip out at dawn.`}</div>`;
+      } else if (e.win) {
         body = `<div class="line">${T(ks.reveal, k)}</div>`;
         if (e.love) {
           title = 'A love that survived the night';
@@ -452,10 +471,10 @@
         body = `<p class="muted">You got ${e.right} of 3 right. It was ${solTxt}</p>${portrait(k, 'lg')}<div class="line doom">${T(ks.doom, k)}</div>`;
       }
       h = `<section class="page ending ${e.win ? 'win' : 'lose'}">
-        <p class="kicker">${e.win ? 'Solved' : 'Unsolved'}</p>
+        <p class="kicker">${e.dead ? 'Killed' : e.win ? 'Solved' : 'Unsolved'}</p>
         <h2>${title}</h2>
         ${body}
-        <p class="muted small">${e.win ? 'The truth: ' + solTxt : ''}</p>
+        <p class="muted small">${e.win && !e.dead ? 'The truth: ' + solTxt : ''}</p>
         <button class="btn primary" data-act="again">New mystery, same suspects</button>
         <button class="btn ghost" data-act="newCase">Recast the suspects</button>
       </section>`;

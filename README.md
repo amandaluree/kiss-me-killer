@@ -13,12 +13,14 @@ A dark romantasy murder mystery for iPhone (and Android), by Corvid Hill Press. 
 - **Search** rooms for evidence (always true). **Question** suspects: innocents tell the truth, and the killer lies convincingly.
 - **Flirt** (Sweet / Bold / Wicked). Each suspect loves one style and hates another. At 3♥ they confide a second secret.
 - 20 **candles** (actions) until dawn. The **notebook** tracks evidence vs. testimony and flags it when testimony makes the case impossible, which exposes the liar.
+- **Danger:** flirt in the style a suspect hates and their temper rises. Two warnings, then they kill you and the game ends. A style they love calms them. The killer has a shorter fuse: one final warning, then death (`danger.js`, `KMK.FUSE`).
 - **Endings:** a romance with the innocent you won (4♥+), "justice, alone" if you loved the killer, or the killer's own dark ending if you guess wrong.
 
 ## Files
 
 | File | What's in it |
 |---|---|
+| `danger.js` | Temper warnings and death scenes for every suspect. |
 | `data.js` | All writing: cast, gender variants, dialogue, clues, prologue. Edit text here. |
 | `game.js` | Game engine and screens. |
 | `style.css` | Look and feel. |
