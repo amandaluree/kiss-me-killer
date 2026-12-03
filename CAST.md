@@ -34,11 +34,11 @@ The difference comes from **power, risk and recognition**, not clichés.
 ## Backstories
 
 ### 🦇 The Vampire Heir
-- **Shared:** the Draventhornes and Hollowhearts kept a 300-year pact (Hollowhearts guarded the coffins by day). Valentin meant to break it and sell the family coffins to a museum.
+- **Shared:** the Vespers and Hollowhearts kept a 300-year pact (Hollowhearts guarded the coffins by day). Valentin meant to break it and sell the family coffins to a museum.
 - **Lucien:** turned at 19 in 1625. Underestimated for 400 years. Still knows his terrible first sonnet by heart.
 - **Lucienne:** bought immortality at Versailles in 1720 to escape a husband. Has loved and outlived lovers of every kind, and hid the women.
 - **Lux:** born into the bloodline; refused to be the family's son or daughter; named themself "light" as a joke.
-- **Tie:** ancient rivals of the Thornmere fae.
+- **Tie:** ancient rivals of the Gloaming fae.
 - **Secret:** the fortune has been gone since 1929. They live on the Count's charity.
 
 ### 🪶 The Fallen Angel
@@ -62,7 +62,7 @@ The difference comes from **power, risk and recognition**, not clichés.
 ### 🌙 The Unseelie Royal
 - **Shared:** the Count swore a bargain on his name and broke it. In Faerie, that carries a price.
 - **Elowen:** femme, ethereal, never raises her voice. **Caelan:** imperious and pretty, used to obedience. **Wren:** neither prince nor princess; their court calls them Sovereign.
-- **Tie:** ancient rivals of the Draventhorne vampires, since 1611.
+- **Tie:** ancient rivals of the Vesper vampires, since 1611.
 - **The broken bargain:** a year of his children's laughter for a year of the court's luck.
 - **Secret:** they've been exiled from their own court. The crown is a memory.
 

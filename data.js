@@ -35,9 +35,9 @@ KMK.SUSPECTS = [
     id: 'angel', role: 'The Fallen Angel', sigil: '🪶', color: '#ece6d6', colorName: 'Ivory',
     keepsake: 'a single black feather',
     variants: {
-      m:  { name: 'Azrael Vane',    short: 'Azrael' },
-      f:  { name: 'Seraphine Vane', short: 'Seraphine' },
-      nb: { name: 'Ash Vane',       short: 'Ash' },
+      m:  { name: 'Azrael Albright',    short: 'Azrael' },
+      f:  { name: 'Seraphine Albright', short: 'Seraphine' },
+      nb: { name: 'Ash Albright',       short: 'Ash' },
     },
     likes: 'sweet', hates: 'bold',
     bio: {
@@ -151,9 +151,9 @@ KMK.SUSPECTS = [
     id: 'rebel', role: 'The Outlaw', sigil: '🏍️', color: '#f07a1f', colorName: 'Ember',
     keepsake: 'a Grave Dogs MC patch',
     variants: {
-      m:  { name: 'Ryker Kane',    short: 'Ryker' },
-      f:  { name: 'Roxanne Kane',  short: 'Rox' },
-      nb: { name: 'Rook Kane',     short: 'Rook' },
+      m:  { name: 'Ryker Brannigan',    short: 'Ryker' },
+      f:  { name: 'Roxanne Brannigan',  short: 'Rox' },
+      nb: { name: 'Rook Brannigan',     short: 'Rook' },
     },
     likes: 'bold', hates: 'sweet',
     bio: {
@@ -262,7 +262,7 @@ KMK.SUSPECTS = [
        Jasper: lean trickster, the theatre kid who never stopped performing.
        Jinx: soft-spoken offstage, terrifying on.
        Shared: headliner of the Carnival of Ruin. The Count bought the carnival and burned the big top for
-       insurance with the family asleep inside. Grew up at the same carnival as the Kane kid (the Outlaw);
+       insurance with the family asleep inside. Grew up at the same carnival as the Brannigan kid (the Outlaw);
        maybe a first kiss behind the Ferris wheel. Secret (not murder): terrified of the dark; the makeup is so no one sees them scared. */
     id: 'clown', role: 'The Killer Clown', sigil: '🎈', color: '#9b5cff', colorName: 'Violet',
     keepsake: 'a red rubber nose',
@@ -326,12 +326,12 @@ KMK.SUSPECTS = [
       1: {
         m: 'Jasper, wiping a smear of paint: "I was born in a trailer behind the big top. First word was \'ta-da.\' True story. Mostly true. True enough to sell tickets."',
         f: 'Juniper, picking glitter off her glove: "Ma used to say the greasepaint is armor. Put it on and nothing can touch you." A shrug. "She wasn\'t wearing any that night."',
-        nb: 'Jinx, quietly: "I grew up in the carnival. The Kane kid and I used to sneak onto the Ferris wheel after closing. They were the only one who never asked what I was. Just who."',
+        nb: 'Jinx, quietly: "I grew up in the carnival. The Brannigan kid and I used to sneak onto the Ferris wheel after closing. They were the only one who never asked what I was. Just who."',
       },
       3: {
         m: '"The Count bought the Carnival of Ruin for a song," Jasper says, no punchline. "Then the big top burned down for the insurance money. My whole family was asleep inside. I was out back, practicing my bow."',
-        f: '"He bought us cheap and burned us for profit," Juniper says, very quietly for once. "The big top went up like paper. My family was asleep inside. I only lived because I snuck out to kiss the Kane kid behind the Ferris wheel."',
-        nb: '"The night the big top burned, I was out back with the Kane kid," Jinx says. "Everyone else was asleep inside. The Count collected the insurance a week later." They smile, and it doesn\'t reach their eyes. "He sent flowers."',
+        f: '"He bought us cheap and burned us for profit," Juniper says, very quietly for once. "The big top went up like paper. My family was asleep inside. I only lived because I snuck out to kiss the Brannigan kid behind the Ferris wheel."',
+        nb: '"The night the big top burned, I was out back with the Brannigan kid," Jinx says. "Everyone else was asleep inside. The Count collected the insurance a week later." They smile, and it doesn\'t reach their eyes. "He sent flowers."',
       },
       5: {
         'm>f': 'Jasper takes his makeup off in front of you, slowly, until there\'s just a pale, nervous face. "Confession. I\'m terrified of the dark. Have been since the fire. The paint means no one sees me scared." He swallows. "You\'re the first girl I\'ve ever let see me scared."',
@@ -377,21 +377,21 @@ KMK.SUSPECTS = [
        Keys: 'm' / 'f' / 'nb' = the suspect's gender; 'f>m' = suspect female, player male; etc.
        Lucien: the twink. Turned at 19 in 1625, looks it forever, four centuries behind the eyes.
        Lucienne: the femme. Bought immortality at Versailles in 1720 to escape a husband; beauty as armor and blade.
-       Lux: born a Draventhorne, not made one; refused to be the family's son or its daughter. Glam, unbothered.
-       Shared: the Draventhornes and Hollowhearts kept a 300-year pact (Hollowhearts guarded the coffins by day).
-       Valentin meant to break it. Secret (not murder): the fortune has been gone since 1929. Old rivals of the Thornmere fae. */
+       Lux: born a Vesper, not made one; refused to be the family's son or its daughter. Glam, unbothered.
+       Shared: the Vespers and Hollowhearts kept a 300-year pact (Hollowhearts guarded the coffins by day).
+       Valentin meant to break it. Secret (not murder): the fortune has been gone since 1929. Old rivals of the Gloaming fae. */
     id: 'vampire', role: 'The Vampire Heir', sigil: '🦇', color: '#e0213f', colorName: 'Scarlet',
     keepsake: 'a ruby signet ring',
     variants: {
-      m:  { name: 'Lucien Draventhorne',   short: 'Lucien' },
-      f:  { name: 'Lucienne Draventhorne', short: 'Lucienne' },
-      nb: { name: 'Lux Draventhorne',      short: 'Lux' },
+      m:  { name: 'Lucien Vesper',   short: 'Lucien' },
+      f:  { name: 'Lucienne Vesper', short: 'Lucienne' },
+      nb: { name: 'Lux Vesper',      short: 'Lux' },
     },
     likes: 'bold', hates: 'wicked',
     bio: {
       m: 'Turned at nineteen in 1625, and nineteen ever since: dark curls, a choirboy\'s face, four centuries behind the eyes. Everyone takes him for someone\'s pretty young plus-one. They only make that mistake once. Admires daring; finds crude talk beneath him.',
       f: 'Bought her immortality at Versailles in 1720 to escape a husband, and has been the most dangerous woman in every ballroom since. Silk, rubies, a red mouth, a fan she uses like a blade. Admires daring; finds crude talk beneath her.',
-      nb: 'Born a Draventhorne, not made one, and told for two centuries to be the family\'s son or its daughter. Lux declined both, took a name that means light (a joke, for someone who can\'t see the sun), and inherited anyway. Admires daring; finds crude talk beneath them.',
+      nb: 'Born a Vesper, not made one, and told for two centuries to be the family\'s son or its daughter. Lux declined both, took a name that means light (a joke, for someone who can\'t see the sun), and inherited anyway. Admires daring; finds crude talk beneath them.',
     },
     greet: {
       m: [
@@ -442,7 +442,7 @@ KMK.SUSPECTS = [
       1: {
         m: 'Lucien, almost to himself: "I was nineteen when it happened. I\'d just written my first sonnet. It was terrible. I still know it by heart."',
         f: 'Lucienne, fanning herself: "Do you know why I chose this? My husband liked to say I would grow old and grateful. I declined both."',
-        nb: 'Lux, twisting a ring: "My mother asked the family priest to make me a proper son. Then a proper daughter. He said I was a proper Draventhorne. She never forgave him."',
+        nb: 'Lux, twisting a ring: "My mother asked the family priest to make me a proper son. Then a proper daughter. He said I was a proper Vesper. She never forgave him."',
       },
       3: {
         m: '"The Hollowhearts guarded our coffins by day for three hundred years," Lucien says. "Valentin was the first one I couldn\'t stand. He used to pat my head. In front of guests."',
@@ -450,7 +450,7 @@ KMK.SUSPECTS = [
         nb: '"Three hundred years our families kept a pact," Lux says lightly. "Valentin still introduced me as \'the heir, or whatever it is.\' He couldn\'t manage three syllables."',
       },
       5: {
-        'm>f': 'Lucien rests his forehead against yours. "Confession. The Draventhorne fortune has been gone since 1929. I\'ve lived on Valentin\'s charity and called it a pact. You\'re the first person I\'ve told. You\'re the first woman who never once called me sweet."',
+        'm>f': 'Lucien rests his forehead against yours. "Confession. The Vesper fortune has been gone since 1929. I\'ve lived on Valentin\'s charity and called it a pact. You\'re the first person I\'ve told. You\'re the first woman who never once called me sweet."',
         'm>m': 'Lucien laces his fingers through yours like it\'s a dare. "Confession. The fortune\'s been gone since 1929. I\'ve lived on Valentin\'s charity and called it a pact." He huffs a laugh. "In my century, men like us hid everything. I\'m tired of hiding things from you."',
         'm>nb': 'Lucien rests his head on your shoulder. "Confession. The fortune\'s been gone since 1929. I\'ve lived on Valentin\'s charity and called it a pact. I don\'t know why I can tell you. Maybe because you never needed me to be anything but this."',
         'f>f': 'Lucienne takes your hand and doesn\'t let go, right there in front of everyone. "Confession. The fortune has been gone since 1929. I live on a dead man\'s charity." She looks at your joined hands. "And for three hundred years I hid the women I loved. I am not hiding you."',
@@ -494,13 +494,13 @@ KMK.SUSPECTS = [
        Caelan: pretty, imperious prince, used to obedience and baffled by anyone who won't give it.
        Wren: neither prince nor princess; their court called them Sovereign, because no other word fit.
        Shared: they cannot lie, but they can mislead. The Count swore a bargain on his name and broke it.
-       Secret (not murder): exiled from their own court. The crown is a memory. Old rivals of the Draventhorne vampires. */
+       Secret (not murder): exiled from their own court. The crown is a memory. Old rivals of the Vesper vampires. */
     id: 'fae', role: 'The Unseelie Royal', sigil: '🌙', color: '#2fbf6a', colorName: 'Emerald',
     keepsake: 'a petal from a crown of thorns',
     variants: {
-      m:  { name: 'Prince Caelan Thornmere',   short: 'Caelan' },
-      f:  { name: 'Princess Elowen Thornmere', short: 'Elowen' },
-      nb: { name: 'Sovereign Wren Thornmere',  short: 'Wren' },
+      m:  { name: 'Prince Caelan Gloaming',   short: 'Caelan' },
+      f:  { name: 'Princess Elowen Gloaming', short: 'Elowen' },
+      nb: { name: 'Sovereign Wren Gloaming',  short: 'Wren' },
     },
     likes: 'wicked', hates: 'sweet',
     bio: {
@@ -561,8 +561,8 @@ KMK.SUSPECTS = [
       },
       3: {
         m: '"Valentin swore a bargain on his name," Caelan says. "A year of his children\'s laughter for a year of my court\'s luck. He broke it. A Hollowheart, breaking a fae bargain." He smiles thinly. "I\'d nearly admire it."',
-        f: '"Valentin swore on his name," Elowen says, very quietly. "He broke it. In my court that carries a price." She smooths her gown. "And the Draventhornes have owed my family a debt since 1611. This house is full of unpaid things."',
-        nb: '"Valentin made me a promise on his name," Wren says, "then laughed about it with a Draventhorne. Our families have hated each other since 1611." They shrug. "Old grudges are the only ones worth keeping."',
+        f: '"Valentin swore on his name," Elowen says, very quietly. "He broke it. In my court that carries a price." She smooths her gown. "And the Vespers have owed my family a debt since 1611. This house is full of unpaid things."',
+        nb: '"Valentin made me a promise on his name," Wren says, "then laughed about it with a Vesper. Our families have hated each other since 1611." They shrug. "Old grudges are the only ones worth keeping."',
       },
       5: {
         'm>f': 'Caelan lets the crown slip off his head into your hands. "Confession. I am no prince anymore. My court cast me out a year ago. This crown is a memory I wear so no one asks." He looks at you. "You\'re the first woman I\'ve told. I find I want you to know who I really am."',

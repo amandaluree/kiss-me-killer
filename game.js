@@ -71,11 +71,15 @@
 
   /* ---------- art (falls back to sigil / gradient until real art is dropped in) ---------- */
   function portrait(id, cls) {
-    const s = sus(id), g = (S ? S.genders : genders)[id];
+    const s = sus(id), g = (S ? S.genders : genders)[id], small = cls === 'xs' || cls === 'sm';
     return `<div class="portrait ${cls || ''}" style="--c:${s.color}">
       <span class="sigil">${s.sigil}</span>
-      <img src="art/suspects/${id}-${g}.jpg" alt="" onerror="this.remove()">
+      ${small ? faceImg(id, g) : `<img src="art/suspects/${id}-${g}.jpg" alt="" onerror="this.remove()">`}
     </div>`;
+  }
+  /* small spaces use a close-up of the face (art/faces), falling back to the full portrait */
+  function faceImg(id, g) {
+    return `<img src="art/faces/${id}-${g}.jpg" alt="" onerror="this.onerror=()=>this.remove();this.src='art/suspects/${id}-${g}.jpg'">`;
   }
   const roomBg = id => `style="background-image:linear-gradient(180deg,rgba(11,5,6,.72),rgba(11,5,6,.6) 40%,rgba(11,5,6,.95)),url(art/rooms/${id}.jpg)"`;
 
@@ -261,7 +265,7 @@
         title = T(ch.title, id);
         paras = [T(ch.open, id), T(ch.turn, id), T(ch.close, id)].join('\n\n').split(/\n\n+/);
       } else {
-        title = sp.name;
+        title = 'A Stolen Hour';
         paras = fav ? [T(t.scene, id)] : [T(t.elsewhere, id).replace('{space}', sp.name.replace(/^The /, '').toLowerCase()), fill(sp.scene, id)];
       }
       const cl = pillowTalk(id, isKiller); addClue(cl);
@@ -398,7 +402,7 @@
         <div class="sticky-bar"><button class="btn primary" data-act="begin">Enter the masquerade</button></div>
       </section>`;
     }
-    $screen.innerHTML = h; $screen.scrollTop = 0;
+    $screen.innerHTML = h; $screen.scrollTop = 0; a11y();
   }
 
   function render() {
@@ -422,9 +426,9 @@
           <div class="hall${S.here ? '' : ' you'}"><span>Grand Hall</span>${S.here ? '' : '<em class="pin">You</em>'}</div>
           ${K.ROOMS.map(r => {
             const here = K.SUSPECTS.filter(s => S.positions[s.id] === r.id);
-            return `<button class="map-room ${r.id}${S.searched[r.id] ? ' searched' : ''}${S.here === r.id ? ' you' : ''}" data-act="room" data-id="${r.id}" style="grid-area:${K.MANOR.grid[r.id]};background-image:linear-gradient(rgba(11,5,6,.55),rgba(11,5,6,.85)),url(art/rooms/${r.id}.jpg)">
+            return `<button class="map-room ${r.id}${S.searched[r.id] ? ' searched' : ''}${S.here === r.id ? ' you' : ''}" data-act="room" data-id="${r.id}" style="grid-area:${K.MANOR.grid[r.id]};background-image:linear-gradient(rgba(11,5,6,.82),rgba(11,5,6,.5) 45%,rgba(11,5,6,.8)),url(art/rooms/${r.id}.jpg)">
               <span class="mr-name">${r.icon} ${r.name}</span>
-              <span class="tokens">${here.map(s => `<span class="token" style="--c:${s.color}" title="${who(s.id).short}"><i>${s.sigil}</i><img src="art/suspects/${s.id}-${S.genders[s.id]}.jpg" alt="" onerror="this.remove()"></span>`).join('')}</span>
+              <span class="tokens">${here.map(s => `<span class="token" style="--c:${s.color}" title="${who(s.id).short}"><i>${s.sigil}</i>${faceImg(s.id, S.genders[s.id])}</span>`).join('')}</span>
               ${S.searched[r.id] ? '<small class="done" title="Searched">✓</small>' : ''}
               ${S.here === r.id ? '<em class="pin">You</em>' : ''}
             </button>`;
@@ -516,7 +520,7 @@
       const dawn = scr === 'dawn' || S.candles === 0;
       h = (dawn ? '' : hud()) + `<section class="page accuse">
         ${dawn ? '<h2>🌅 Dawn</h2><p class="muted">The last candle gutters out. The doors unlock. Name the killer before they walk free.</p>' : '<h2>Make your accusation</h2><p class="muted">You only get one. Choose carefully.</p>'}
-        ${pickRow('suspect', K.SUSPECTS, x => `${portrait(x.id, 'xs')}<span style="color:${x.color}">${who(x.id).short}</span>`)}
+        ${pickRow('suspect', K.SUSPECTS, x => `${portrait(x.id, 'xs')}<span style="color:color-mix(in srgb, ${x.color} 72%, #fff)">${who(x.id).short}</span>`)}
         ${pickRow('weapon', K.WEAPONS, x => `<em>${x.icon}</em><span>${x.name}</span>`)}
         ${pickRow('room', K.ROOMS, x => `<em>${x.icon}</em><span>${x.name}</span>`)}
         <p class="verdict">${p.suspect ? who(p.suspect).short : '…'}, with the ${p.weapon ? byId(K.WEAPONS, p.weapon).name : '…'}, in the ${p.room ? byId(K.ROOMS, p.room).name : '…'}.</p>
@@ -562,10 +566,16 @@
       localStorage.removeItem(SAVE);
     }
 
-    $screen.innerHTML = h; $screen.scrollTop = 0;
+    $screen.innerHTML = h; $screen.scrollTop = 0; a11y();
   }
 
-  function hearts(id) { const n = S.hearts[id]; return '♥'.repeat(n) + '<span class="empty">' + '♡'.repeat(5 - n) + '</span>'; }
+  /* screen readers: say which toggles are on, and what the gender letters mean */
+  function a11y() {
+    const words = { f: 'Female', m: 'Male', nb: 'Non-binary' };
+    $screen.querySelectorAll('[data-act=gender],[data-act=pick],[data-act=myPr],[data-act=myInto]').forEach(b => b.setAttribute('aria-pressed', b.classList.contains('on')));
+    $screen.querySelectorAll('[data-act=gender]').forEach(b => b.setAttribute('aria-label', words[b.dataset.g]));
+  }
+  function hearts(id) { const n = S.hearts[id]; return '<span aria-hidden="true">' + '♥'.repeat(n) + '<span class="empty">' + '♡'.repeat(5 - n) + '</span></span><span class="sr-only">' + n + ' of 5 hearts</span>'; }
 
   function section(title, kind, list, label) {
     return `<h3>${title}</h3><div class="nb-list">${list.map(x => {
