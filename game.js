@@ -84,6 +84,8 @@
     return `<div class="portrait ${cls || 'sm'} you-face"><span class="sigil">🎭</span><img src="art/player/${l}.jpg" alt="" onerror="this.remove()"></div>`;
   }
   /* small spaces use a close-up of the face (art/faces), falling back to the full portrait */
+  /* a suspect's painted icon in a ring of their colour, for lists and notes */
+  const miniFace = (id, size = '') => `<span class="mini-face ${size}" style="--c:${sus(id).color}">${faceImg(id, (S ? S.genders : genders)[id])}</span>`;
   function faceImg(id, g) {
     return `<img src="art/faces/${id}-${g}.jpg" alt="" onerror="this.onerror=()=>this.remove();this.src='art/suspects/${id}-${g}.jpg'">`;
   }
@@ -516,12 +518,12 @@
         <h2>Detective's notebook</h2>
         <p class="muted">Tap an entry to mark it ✗ / ? / ★. <span class="key"><i class="cleared">evidence</i> <i class="claimed">testimony</i></span></p>
         ${contradictions.length ? `<div class="line warn">⚠️ Every ${contradictions.join(' and every ')} has been cleared. That's impossible. Someone lied to you, and whoever vouched for the real one is your killer.</div>` : ''}
-        ${section('Suspects', 'suspect', K.SUSPECTS, x => `<i class="dot" style="--c:${x.color}"></i>${x.sigil} ${who(x.id).name}`)}
+        ${section('Suspects', 'suspect', K.SUSPECTS, x => `${miniFace(x.id)}${who(x.id).name}`)}
         ${section('Weapons', 'weapon', K.WEAPONS, x => `${ico('weapon', x)}${x.name}`)}
         ${section('Rooms', 'room', K.ROOMS, x => `${ico('room', x)}${x.name}`)}
         <h3>Clues (${S.clues.length})</h3>
         <div class="clues">${S.clues.length ? S.clues.slice().reverse().map(c => {
-          const src = c.evidence ? '🔎 ' + byId(K.ROOMS, c.src.slice(5)).name : sus(c.src.slice(4)).sigil + ' ' + who(c.src.slice(4)).short;
+          const src = c.evidence ? ico('room', byId(K.ROOMS, c.src.slice(5)), 'tiny') + byId(K.ROOMS, c.src.slice(5)).name : miniFace(c.src.slice(4), 'tiny') + who(c.src.slice(4)).short;
           return `<div class="clue ${c.evidence ? 'ev' : 'ts'}"><small>${src}</small>${c.text}</div>`;
         }).join('') : '<p class="muted">Nothing yet. Search a room or question a guest.</p>'}</div>
       </section>`;
@@ -563,8 +565,13 @@
       let title, body;
       if (e.dead) {
         const by = e.by, real = by === k;
-        title = 'You didn\'t survive the night';
-        body = `<p class="muted">You pushed ${who(by).short} too far.</p>${portrait(by, 'lg')}<div class="line doom">${T(K.DANGER[by].kill, by)}</div>`
+        const d = K.DANGER[by].death;
+        title = d ? T(d.title, by) : 'You didn\'t survive the night';
+        body = `<p class="muted">You pushed ${who(by).short} too far.</p>${portrait(by, 'lg')}`
+          + (d ? `<div class="death-chapter">${T(d.scene, by).split(/\n\n+/).map(p => `<p>${p}</p>`).join('')}</div>
+              <div class="fade-red" aria-hidden="true"><span>❦</span></div>
+              <div class="afterglow dawn-after"><small>Afterwards</small>${T(d.after, by)}</div>`
+            : `<div class="line doom">${T(K.DANGER[by].kill, by)}</div>`)
           + `<div class="line">${real ? `It was ${who(k).short} all along: ${solTxt} You found the killer. It just found you first.` : `${who(by).short} wasn't even the killer. It was ${solTxt} They slip out at dawn.`}</div>`;
       } else if (e.win) {
         body = `<div class="line">${T(ks.reveal, k)}</div>`;
@@ -608,7 +615,7 @@
   function section(title, kind, list, label) {
     return `<h3>${title}</h3><div class="nb-list">${list.map(x => {
       const st = itemStatus(kind, x.id), key = kind + ':' + x.id, m = S.marks[key];
-      const by = st.st === 'claimed' ? `<small>per ${st.by.map(b => sus(b).sigil).join(' ')}</small>` : '';
+      const by = st.st === 'claimed' ? `<small>per ${st.by.map(b => miniFace(b, 'tiny')).join('')}</small>` : '';
       return `<button class="nb ${st.st} ${m ? 'm-' + m : ''}" data-act="mark" data-key="${key}">
         <span>${label(x)}</span>${by}<b>${m === 'x' ? '✗' : m === 'q' ? '?' : m === 'star' ? '★' : ''}</b></button>`;
     }).join('')}</div>`;

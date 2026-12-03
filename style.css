@@ -335,3 +335,20 @@ h1 span { color: var(--blood2); font-style: italic; }
 .ico.lg { width: 56px; height: 56px; border-radius: 12px; }
 .slot { min-height: 74px; }
 .ico.xl { width: 84px; height: 84px; border-radius: 16px; }
+
+/* death chapters: the same book-like page as a tryst, fading to blood red instead of black */
+.death-chapter { text-align: left; }
+.death-chapter p { font-size: 17px; line-height: 1.65; color: #f3e8e4; margin: 0 0 10px; }
+.fade-red { height: 150px; margin: 6px -18px; display: grid; place-items: end center; padding-bottom: 18px;
+  background: linear-gradient(to bottom, transparent, #3a0006 45%, #5c000c 70%, #0b0506); animation: fadeBlack 2.4s ease both; }
+.fade-red span { color: #ff5a68; font-size: 22px; letter-spacing: .4em; }
+.dawn-after { color: #e9d6d3; }
+.dawn-after small { color: var(--red-text); }
+
+/* suspects' painted icons in the notebook and clue notes */
+.mini-face { display: inline-block; position: relative; width: 40px; height: 40px; flex: none; border-radius: 50%; overflow: hidden; vertical-align: middle;
+  margin-right: 12px; border: 2px solid var(--c); box-shadow: 0 0 8px color-mix(in srgb, var(--c) 50%, transparent); background: color-mix(in srgb, var(--c) 35%, #000); }
+.mini-face img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.mini-face.tiny { width: 22px; height: 22px; border-width: 1.5px; margin: 0 5px 0 0; vertical-align: -6px; }
+.ico.tiny { width: 22px; height: 22px; border-radius: 5px; margin-right: 5px; vertical-align: -6px; }
+.nb small .mini-face.tiny { margin: 0 0 0 3px; }
