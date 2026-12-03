@@ -89,6 +89,13 @@
     clearTimeout(toast.t); toast.t = setTimeout(() => $toast.classList.remove('show'), 2600);
   }
 
+  /* ---------- UI icons: emoji in rendered text become the custom icons in art/ui ---------- */
+  const UI = { '🏰': 'manor', '📓': 'notes', '📖': 'notes', '⚖': 'accuse', '🕯': 'candle', '♥': 'heart', '♡': 'heart-empty', '🔪': 'knife', '🤍': 'sweet', '🔥': 'bold', '🖤': 'wicked', '❓': 'question', '🔒': 'lock', '🗝': 'key', '☾': 'moon', '🔎': 'search', '🌅': 'dawn', '⚠': 'warning' };
+  const UI_RE = new RegExp('(' + Object.keys(UI).join('|') + ')\uFE0F?', 'gu');
+  const ui = (name, cls = '') => `<img class="ui ${cls}" src="art/ui/ui-${name}.png" alt="">`;
+  /* text between tags only (never attributes), and never inside a suspect's sigil badge */
+  const iconize = html => html.replace(/(<(?:span class="sigil"[^>]*|i)>[^<]*)|>([^<]+)(?=<)/g, (m, keep, text) => keep !== undefined ? keep : '>' + text.replace(UI_RE, (e, k) => ui(UI[k])));
+
   /* ---------- art (falls back to sigil / gradient until real art is dropped in) ---------- */
   function portrait(id, cls) {
     const s = sus(id), g = (S ? S.genders : genders)[id], small = cls === 'xs' || cls === 'sm';
@@ -100,7 +107,7 @@
   /* the player's own portrait (art/player), with a mask when the art isn't there yet */
   function playerFace(cls, look) {
     const l = look || (S && S.player ? S.player.look : player.look) || (playerPr() + '1');
-    return `<div class="portrait ${cls || 'sm'} you-face"><span class="sigil">🎭</span><img src="art/player/${l}.jpg" alt="" onerror="this.remove()"></div>`;
+    return `<div class="portrait ${cls || 'sm'} you-face"><span class="sigil you-sigil">${ui('mask')}</span><img src="art/player/${l}.jpg" alt="" onerror="this.remove()"></div>`;
   }
   /* small spaces use a close-up of the face (art/faces), falling back to the full portrait */
   /* a suspect's painted icon in a ring of their colour, for lists and notes */
@@ -519,7 +526,7 @@
         <div class="sticky-bar"><button class="btn primary" data-act="begin">Enter the masquerade</button></div>
       </section>`;
     }
-    $screen.innerHTML = h; $screen.scrollTop = 0; a11y();
+    $screen.innerHTML = iconize(h); $screen.scrollTop = 0; a11y();
   }
 
   function render() {
@@ -591,7 +598,7 @@
           <button class="btn primary" data-act="confide" ${S.confided[id] || hz < 3 ? 'disabled' : ''}>
             ${S.confided[id] ? 'Secret shared' : hz < 3 ? '🔒 Confide (needs ♥♥♥)' : '🗝️ Ask for a secret · 1 🕯️'}</button>
           ${K.TRYST && K.TRYST[id] ? `<button class="btn tryst-btn" data-act="slipAway" ${canTryst(id) ? '' : 'disabled'}>${
-            S.tryst && S.tryst[id] ? '🌙 A night to remember' : hz < 5 ? '🔒 Slip away together (needs ♥♥♥♥♥)' : (S.anger && S.anger[id]) ? '🔪 Too angry to slip away' : S.candles <= K.TRYST_COST ? '🕯️ Not enough night left' : `🌙 Slip away together · ${K.TRYST_COST} 🕯️`}</button>` : ''}
+            S.tryst && S.tryst[id] ? '☾ A night to remember' : hz < 5 ? '🔒 Slip away together (needs ♥♥♥♥♥)' : (S.anger && S.anger[id]) ? '🔪 Too angry to slip away' : S.candles <= K.TRYST_COST ? '🕯️ Not enough night left' : `☾ Slip away together · ${K.TRYST_COST} 🕯️`}</button>` : ''}
         </div>
         <button class="btn ghost" data-act="room" data-id="${S.here}">← Back to the ${byId(K.ROOMS, S.here).name}</button>`}
       </section>`;
@@ -711,7 +718,7 @@
       localStorage.removeItem(SAVE);
     }
 
-    $screen.innerHTML = h; $screen.scrollTop = 0; a11y();
+    $screen.innerHTML = iconize(h); $screen.scrollTop = 0; a11y();
   }
 
   /* screen readers: say which toggles are on, and what the gender letters mean */

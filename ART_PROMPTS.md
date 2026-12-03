@@ -21,7 +21,7 @@ Save whatever ChatGPT gives you (PNG is fine). To shrink new art for the app, ru
 | Intimacy spaces (6) | Tall 2:3 (1024 × 1536) | JPG in `art/spaces/` |
 | Your look (9) ✅ done | Square (1024 × 1024) | JPG in `art/player/` |
 | Weapon and room icons (12) | Square (512 × 512 or bigger) | PNG; converted into `art/icons/` |
-| UI icons (18) | Square (512 × 512 or bigger), transparent | PNG; converted into `art/ui/` |
+| UI icons (18) ✅ done | Square, transparent | PNG in `art/ui/` |
 | App icon (1) | Square (1024 × 1024) | PNG at `resources/icon.png` |
 
 ---

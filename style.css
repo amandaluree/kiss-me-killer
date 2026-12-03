@@ -380,3 +380,18 @@ h1 span { color: var(--blood2); font-style: italic; }
 .book-read .portrait.lg { margin: 0 auto 8px; }
 .book-note { margin: 16px 0 4px; padding: 10px 12px; border-radius: 10px; background: #0b0506e6; border: 1px solid #c9a24a88; font-size: 14px; }
 .book-note small { display: block; color: #d9b45a; letter-spacing: .15em; text-transform: uppercase; font-size: 11px; margin-bottom: 3px; }
+
+/* custom UI icons (art/ui), in place of emoji: they scale with the text around them */
+img.ui { display: inline-block; width: 1.25em; height: 1.25em; vertical-align: -.28em; object-fit: contain; margin: 0 .08em; }
+.hud nav button img.ui { width: 28px; height: 28px; margin: 0 0 2px; }
+.candles .flame img.ui { width: 30px; height: 30px; vertical-align: -6px; }
+.hearts img.ui { width: 1.05em; height: 1.05em; margin: 0 1px; vertical-align: -.15em; }
+.hearts .empty img.ui { opacity: .55; }
+.btn.flirt img.ui { display: block; width: 34px; height: 34px; margin: 0 auto 4px; }
+.btn img.ui { width: 1.45em; height: 1.45em; vertical-align: -.36em; margin-right: .2em; }
+.btn:disabled img.ui { opacity: .6; }
+.warn-beat small img.ui, .book-note small img.ui { width: 16px; height: 16px; vertical-align: -3px; }
+.room-view h2 img.ui, .accuse h2 img.ui, .page > h2 img.ui { width: 1.1em; height: 1.1em; }
+.you-face .you-sigil img.ui { width: 28px; height: 28px; }
+.portrait.lg .you-sigil img.ui { width: 56px; height: 56px; }
+.hearts.big img.ui { width: 22px; height: 22px; }
