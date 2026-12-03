@@ -105,7 +105,7 @@
     const hearts = {}; K.SUSPECTS.forEach(s => hearts[s.id] = 0);
     S = {
       v: 1, genders: Object.assign({}, genders), player: Object.assign({}, player), solution, roomCards, susCards,
-      candles: K.CANDLES, searched: {}, questioned: {}, confided: {}, hearts, anger: {},
+      candles: K.CANDLES, searched: {}, questioned: {}, confided: {}, hearts, anger: {}, tryst: {},
       clues: [], marks: {}, positions: {}, here: null, with: null, line: null, screen: 'prologue', page: 0, ending: null,
     };
     scatter();
@@ -161,6 +161,21 @@
     const tpl = c.kind === 'suspect' ? K.CLUES.saySuspect : c.kind === 'weapon' ? K.CLUES.sayWeapon : K.CLUES.sayRoom;
     const text = fill(tpl, null, Object.assign({ weapon: c.kind === 'weapon' ? itemName(c) : '', room2: c.kind === 'room' ? itemName(c) : '' }, otherTokens(c)));
     return { kind: c.kind, id: c.id, src: 'sus:' + susId, evidence: false, text };
+  }
+  /* trysts: five hearts, no temper, enough night left, once per suspect */
+  function canTryst(id) {
+    return K.TRYST && K.TRYST[id] && S.hearts[id] >= 5 && !(S.anger && S.anger[id]) && !(S.tryst && S.tryst[id]) && S.candles > K.TRYST_COST;
+  }
+  /* what they whisper afterwards: innocents share something true; the killer repeats a lie */
+  function pillowTalk(id, isKiller) {
+    const known = c => S.clues.some(x => x.kind === c.kind && x.id === c.id);
+    let c;
+    if (isKiller) c = S.susCards[id].find(x => !S.clues.some(y => y.src === 'sus:' + id && y.kind === x.kind && y.id === x.id)) || S.susCards[id][0];
+    else {
+      const pool = K.ROOMS.map(r => S.roomCards[r.id]).filter(x => !known(x) && !(x.kind === 'suspect' && x.id === id));
+      c = rand(pool.length ? pool : K.ROOMS.map(r => S.roomCards[r.id]).filter(x => !(x.kind === 'suspect' && x.id === id)));
+    }
+    return clueFromSuspect(id, c);
   }
   function addClue(cl) {
     if (!S.clues.some(x => x.src === cl.src && x.kind === cl.kind && x.id === cl.id)) S.clues.push(cl);
@@ -231,6 +246,35 @@
       N.haptic('heavy');
       spend(); save(); render();
     },
+    slipAway() {
+      const id = S.with;
+      if (!canTryst(id)) return;
+      S.screen = 'tryst'; S.line = null; N.haptic('light'); save(); render();
+    },
+    trystGo(el) {
+      const id = S.with, s = sus(id), t = K.TRYST[id], sp = byId(K.SPACES, el.dataset.space);
+      if (!canTryst(id)) return;
+      const fav = sp.id === t.fav, ch = t.chapter, isKiller = id === S.solution.suspect;
+      S.tryst[id] = sp.id;
+      let title, paras;
+      if (fav && ch) {
+        title = T(ch.title, id);
+        paras = [T(ch.open, id), T(ch.turn, id), T(ch.close, id)].join('\n\n').split(/\n\n+/);
+      } else {
+        title = sp.name;
+        paras = fav ? [T(t.scene, id)] : [T(t.elsewhere, id).replace('{space}', sp.name.replace(/^The /, '').toLowerCase()), fill(sp.scene, id)];
+      }
+      const cl = pillowTalk(id, isKiller); addClue(cl);
+      S.line = `<p class="kicker">${sp.icon} ${sp.name}</p><h2>${title}</h2>`
+        + paras.map(p => `<p>${p}</p>`).join('')
+        + '<div class="fade-black"><span>❦</span></div>'
+        + `<div class="afterglow"><small>Afterwards</small>${T(isKiller ? t.afterKiller : t.after, id)}<div class="line">${cl.text}</div></div>`;
+      S.screen = 'trystScene'; N.haptic('heavy');
+      for (let i = 0; i < K.TRYST_COST; i++) spend();
+      if (S.screen === 'dawn') S.screen = 'trystScene';
+      save(); render();
+    },
+    trystDone() { S.screen = S.candles > 0 ? 'suspect' : 'dawn'; S.line = null; save(); render(); },
     notebook() { S.screen = 'notebook'; save(); render(); },
     mark(el) {
       const key = el.dataset.key, cycle = [undefined, 'x', 'q', 'star'];
@@ -246,7 +290,7 @@
       S.ending = judge(p); S.screen = 'ending'; N.haptic('heavy'); save(); render();
     },
     again() { genders = Object.assign({}, S.genders); newGame(); S.page = K.PROLOGUE.length; S.screen = 'manor'; save(); render(); },
-    back() { S.screen = S.with ? 'suspect' : S.here ? 'room' : 'manor'; save(); render(); },
+    back() { S.screen = S.with ? 'suspect' : S.here ? 'room' : 'manor'; S.line = null; save(); render(); },
   };
 
   function judge(p) {
@@ -422,8 +466,28 @@
           </div>
           <button class="btn primary" data-act="confide" ${S.confided[id] || hz < 3 ? 'disabled' : ''}>
             ${S.confided[id] ? 'Secret shared' : hz < 3 ? '🔒 Confide (needs ♥♥♥)' : '🗝️ Ask for a secret · 1 🕯️'}</button>
+          ${K.TRYST && K.TRYST[id] ? `<button class="btn tryst-btn" data-act="slipAway" ${canTryst(id) ? '' : 'disabled'}>${
+            S.tryst && S.tryst[id] ? '🌙 A night to remember' : hz < 5 ? '🔒 Slip away together (needs ♥♥♥♥♥)' : (S.anger && S.anger[id]) ? '🔪 Too angry to slip away' : S.candles <= K.TRYST_COST ? '🕯️ Not enough night left' : `🌙 Slip away together · ${K.TRYST_COST} 🕯️`}</button>` : ''}
         </div>
         <button class="btn ghost" data-act="room" data-id="${S.here}">← Back to the ${byId(K.ROOMS, S.here).name}</button>
+      </section>`;
+    }
+
+    else if (scr === 'tryst') {
+      const id = S.with, s = sus(id), t = K.TRYST[id];
+      h = hud() + `<section class="page tryst-view" style="--c:${s.color}">
+        <div class="tryst-head">${portrait(id, 'sm')}<div class="line romance">${T(t.invite, id)}</div></div>
+        <h3>Where will you go?</h3>
+        <div class="spaces">${K.SPACES.map(sp => `<button class="space-card" data-act="trystGo" data-space="${sp.id}">
+          <span class="sp-icon">${sp.icon}</span><b>${sp.name}</b><small>${sp.desc}</small></button>`).join('')}</div>
+        <button class="btn ghost" data-act="back">← Not yet</button>
+      </section>`;
+    }
+
+    else if (scr === 'trystScene') {
+      const id = S.with, s = sus(id);
+      h = hud() + `<section class="page tryst-scene" style="--c:${s.color}">${S.line || ''}
+        <button class="btn primary" data-act="trystDone">${S.candles > 0 ? 'Return to the masquerade' : 'Dawn breaks…'}</button>
       </section>`;
     }
 
@@ -475,9 +539,10 @@
         if (e.love) {
           title = 'A love that survived the night';
           body += `${portrait(e.love, 'lg')}<div class="line romance">${T(sus(e.love).romance, e.love)}</div>`;
+          if (S.tryst && S.tryst[e.love]) body += `<div class="line">Neither of you ever tells anyone about ${byId(K.SPACES, S.tryst[e.love]).name.replace(/^The /, 'the ')}. Neither of you ever forgets it.</div>`;
         } else if (e.lovedKiller) {
           title = 'Justice, alone';
-          body += `<div class="line">You loved ${who(k).short}. You caught ${who(k).them} anyway. It doesn't feel like winning.</div>`;
+          body += `<div class="line">You loved ${who(k).short}. You caught ${who(k).them} anyway. It doesn't feel like winning.${S.tryst && S.tryst[k] ? ` Hours ago you were in ${byId(K.SPACES, S.tryst[k]).name.replace(/^The /, 'the ')} together. You'll be thinking about that for a long time.` : ''}</div>`;
         } else {
           title = 'Case closed';
           body += `<div class="line">The doors open on a grey morning. You walk out alone, the case solved, your heart unclaimed. Next masquerade, perhaps.</div>`;

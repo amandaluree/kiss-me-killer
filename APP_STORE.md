@@ -23,3 +23,48 @@ After changing any game file, push to GitHub. The next Codemagic build picks it 
 - [ ] Portraits and room art in `art/`.
 - [ ] Store listing, screenshots, privacy answers (**Data not collected**: the game has no accounts, ads or tracking), and age rating.
   - Expect **17+** / Mature: murder themes (non-graphic) and suggestive romance with no nudity.
+
+## Store listing (copy and paste)
+
+| Field | Value |
+|---|---|
+| Name | Kiss Me, Killer |
+| Bundle ID | `com.kissmekiller.app` |
+| SKU | `kissmekiller` |
+| Subtitle (30 max) | A Dark Romance Murder Mystery |
+| Category | Games → Adventure (secondary: Games → Role Playing) |
+| Keywords (100 max) | `murder mystery,romance,detective,whodunit,dating,vampire,fae,werewolf,dark fantasy,deduction,LGBTQ` |
+
+**Promotional text** (170 max)
+
+> Six irresistible suspects. One of them is a murderer. Flirt, investigate and name the killer before dawn, before your favourite suspect loses patience with you.
+
+**Description**
+
+> Every suspect wants you. One of them wants you dead.
+>
+> Count Valentin Hollowheart lies dead at the Blood Moon Masquerade, and the doors are locked until dawn. Six dangerous, beautiful guests remain: a fallen angel, an outlaw biker, a killer clown, a vampire heir, an Unseelie royal and a werewolf. One of them did it.
+>
+> INVESTIGATE
+> Search the manor's rooms for evidence that never lies. Question the suspects, but remember the killer lies too, and lies well. Your notebook catches contradictions, so you can catch the liar.
+>
+> SEDUCE
+> Flirt sweet, bold or wicked. Every suspect loves one style and hates another. Win their heart and they'll confide their secrets, or slip away with you somewhere private for a night they'll never forget.
+>
+> SURVIVE
+> Push the wrong suspect too far and they'll kill you. The killer's temper is even shorter.
+>
+> FALL FOR WHO YOU LIKE
+> Every suspect can be a woman, a man or non-binary, with their name, pronouns and portrait changing to match. Choose your own pronouns and who catches your eye. Every suspect is romanceable, and the writing changes for every pairing.
+>
+> A NEW MYSTERY EVERY NIGHT
+> The killer, the weapon and the room are different every game. Twenty candles burn until dawn. Spend them wisely.
+>
+> • Six suspects with deep, dark backstories
+> • Hand-drawn portraits for all eighteen character variants
+> • Romance with real heat that fades to black, nothing explicit
+> • No ads, no accounts, no tracking
+>
+> Kiss Me, Killer contains non-graphic violence and suggestive romantic themes.
+
+Avoid putting "Clue" or "Cluedo" in the name, keywords or description: they're trademarks, and App Review rejects listings that use them.

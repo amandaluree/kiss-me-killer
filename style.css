@@ -210,6 +210,28 @@ h1 span { color: var(--blood2); font-style: italic; }
 .linkish { background: none; border: 0; padding: 0; color: var(--blood2); text-decoration: underline; font-size: inherit; }
 
 /* story beats at 1, 3 and 5 hearts */
+/* trysts */
+.tryst-btn { background: linear-gradient(180deg, #2a1640, #160b26); border-color: #b48cff66; color: #f1e6ff; }
+.tryst-head { display: flex; gap: 12px; align-items: flex-start; }
+.tryst-head .line { flex: 1; margin: 0; }
+.spaces { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.space-card { text-align: left; border-radius: 14px; border: 1px solid #b48cff33; background: linear-gradient(160deg, #1a1030, #0b0a18); color: var(--ink);
+  padding: 12px; display: flex; flex-direction: column; gap: 4px; min-height: 112px; }
+.space-card .sp-icon { font-size: 24px; }
+.space-card b { font-family: var(--display); font-weight: 400; font-size: 16px; }
+.space-card small { color: var(--muted); font-size: 12px; line-height: 1.35; }
+.tryst-scene { background: radial-gradient(ellipse at top, color-mix(in srgb, var(--c) 18%, transparent), transparent 60%); }
+.tryst-scene h2 { font-style: italic; margin-bottom: 4px; }
+.tryst-scene > p:not(.kicker) { font-size: 17px; line-height: 1.65; color: #f2ecf8; margin: 0 0 4px; text-indent: 1.2em; }
+.tryst-scene > p:nth-of-type(2) { text-indent: 0; }
+.fade-black { height: 150px; margin: 6px -18px; background: linear-gradient(to bottom, transparent, #000 55%, #000); display: grid; place-items: end center; padding-bottom: 18px;
+  animation: fadeBlack 2.4s ease both; }
+.fade-black span { color: #b48cff; font-size: 22px; letter-spacing: .4em; }
+@keyframes fadeBlack { from { opacity: 0; } to { opacity: 1; } }
+.afterglow { animation: fadeBlack 1.6s 1.2s ease both; font-style: italic; color: #e9def5; line-height: 1.6; }
+.afterglow small { display: block; font-style: normal; color: #b48cff; letter-spacing: .2em; text-transform: uppercase; font-size: 11px; margin-bottom: 6px; }
+.afterglow .line { font-style: normal; margin-top: 10px; }
+
 .beat { margin-top: 12px; padding-top: 12px; border-top: 1px dashed #ffffff22; font-style: italic; color: #f4e9d8; }
 .beat small { display: block; font-style: normal; color: var(--blood2); letter-spacing: .15em; margin-bottom: 4px; }
 /* danger: temper and warnings */
