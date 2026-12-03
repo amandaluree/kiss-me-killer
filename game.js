@@ -77,7 +77,7 @@
       <img src="art/suspects/${id}-${g}.jpg" alt="" onerror="this.remove()">
     </div>`;
   }
-  const roomBg = id => `style="background-image:linear-gradient(180deg,rgba(4,8,20,.72),rgba(4,8,20,.6) 40%,rgba(4,8,20,.95)),url(art/rooms/${id}.jpg)"`;
+  const roomBg = id => `style="background-image:linear-gradient(180deg,rgba(11,5,6,.72),rgba(11,5,6,.6) 40%,rgba(11,5,6,.95)),url(art/rooms/${id}.jpg)"`;
 
   /* ---------- new mystery ---------- */
   function newGame() {
@@ -422,7 +422,7 @@
           <div class="hall${S.here ? '' : ' you'}"><span>Grand Hall</span>${S.here ? '' : '<em class="pin">You</em>'}</div>
           ${K.ROOMS.map(r => {
             const here = K.SUSPECTS.filter(s => S.positions[s.id] === r.id);
-            return `<button class="map-room ${r.id}${S.searched[r.id] ? ' searched' : ''}${S.here === r.id ? ' you' : ''}" data-act="room" data-id="${r.id}" style="grid-area:${K.MANOR.grid[r.id]};background-image:linear-gradient(rgba(4,8,20,.55),rgba(4,8,20,.85)),url(art/rooms/${r.id}.jpg)">
+            return `<button class="map-room ${r.id}${S.searched[r.id] ? ' searched' : ''}${S.here === r.id ? ' you' : ''}" data-act="room" data-id="${r.id}" style="grid-area:${K.MANOR.grid[r.id]};background-image:linear-gradient(rgba(11,5,6,.55),rgba(11,5,6,.85)),url(art/rooms/${r.id}.jpg)">
               <span class="mr-name">${r.icon} ${r.name}</span>
               <span class="tokens">${here.map(s => `<span class="token" style="--c:${s.color}" title="${who(s.id).short}"><i>${s.sigil}</i><img src="art/suspects/${s.id}-${S.genders[s.id]}.jpg" alt="" onerror="this.remove()"></span>`).join('')}</span>
               ${S.searched[r.id] ? '<small class="done" title="Searched">✓</small>' : ''}
