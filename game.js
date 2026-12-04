@@ -216,7 +216,6 @@
 
   function spend() {
     S.candles--;
-    S.lastFlirt = {}; // time passes: an old line works again
     if (S.candles <= 0) { S.candles = 0; S.screen = 'dawn'; return; }
     if (S.candles % 2 === 0) drift();
   }
@@ -376,16 +375,7 @@
       flirtOpen = false;
       if (pendingTest(id) || flirtWait(id)) return;
       (S.flirtAt = S.flirtAt || {})[id] = Date.now();
-      // cooldown: the same style twice in a row stops working until you change it up or a candle burns
-      S.lastFlirt = S.lastFlirt || {};
-      const stale = S.lastFlirt[id] === style;
-      S.lastFlirt[id] = style;
       const f = K.FLIRTS[style], tag = `<div class="flirt-tag ${style}">${f.icon} ${f.label}</div>`;
-      if (stale && style !== s.hates) {
-        const tired = K.FLIRT_TIRED && K.FLIRT_TIRED[id];
-        addCard(id, tag + (tired ? T(tired, id) : 'You had used that line on them already.') + '<div class="gain bad">no change · try another style, or come back later</div>');
-        N.haptic('light'); save(); return render();
-      }
       const before = S.meter[id], high = before >= M.soft;
       // flirting is free: the style they love warms them, the one they hate cuts deep.
       // Past 70, words alone move them slowly; the rest is earned with candles and honest answers.
@@ -595,7 +585,7 @@
           <li><b>Search rooms</b> for physical evidence. Evidence never lies. Each room has three hiding spots: one hides the clue, one hides spare candles (or a page of the Count's diary), and one hides nothing. Pick one. For another candle, you get a second chance.</li>
           <li><b>Question suspects.</b> Innocents tell the truth. <em>The killer lies</em>, and sounds exactly like everyone else.</li>
           <li><b>Their heart.</b> Every suspect has a meter from 0 to 100, and everyone starts at 50: neutral. At 0, they kill you. At 100, they're yours.</li>
-          <li><b>Flirt</b> to warm them up. It's free, but each suspect loves one style and hates another (their bio hints which). The style they hate cuts deep, and some fuses are shorter than others. You get one flirt with each suspect every five minutes, so choose well. The same style twice in a row does nothing until you mix it up or time passes.</li>
+          <li><b>Flirt</b> to warm them up. It's free, but each suspect loves one style and hates another (their bio hints which). The style they hate cuts deep, and some fuses are shorter than others. You get one flirt with each suspect every five minutes, so choose well.</li>
           <li><b>Closeness is earned.</b> Past 70, flirting alone moves them slowly. Honest answers and shared secrets do the rest.</li>
           <li><b>They ask questions too.</b> When you question someone, ask for a secret, or grow close, they may turn it around on you. Tap an answer to choose it, then tap it again to say it. The right one warms them; the wrong one hurts.</li>
           <li>At 70, they'll <b>confide</b> a second secret.</li>
@@ -747,8 +737,8 @@
         ${flirtOpen && !pendingTest(id) ? `<div class="sheet-back" data-act="closeFlirt"></div>
           <div class="sheet flirt-sheet" role="dialog" aria-modal="true" aria-label="How do you flirt?">
             <div class="sheet-head"><h3>How do you flirt?</h3><button class="sheet-x" data-act="closeFlirt" aria-label="Close">✕</button></div>
-            <p class="muted small">Flirting is free, but you only get one pick, then five minutes before you can flirt with them again. The style they love warms them most. The one they hate cuts deep. The same style twice in a row does nothing.</p>
-            ${Object.entries(K.FLIRTS).map(([k, f]) => { const used = S.lastFlirt && S.lastFlirt[id] === k; return `<button class="flirt-pick ${used ? 'used' : ''}" data-act="flirt" data-style="${k}">${f.icon}<span><b>${f.label}</b><small>${used ? 'Just used. It won\'t work twice in a row.' : f.hint}</small></span></button>`; }).join('')}
+            <p class="muted small">Flirting is free, but you only get one pick, then five minutes before you can flirt with them again. The style they love warms them most. The one they hate cuts deep.</p>
+            ${Object.entries(K.FLIRTS).map(([k, f]) => `<button class="flirt-pick" data-act="flirt" data-style="${k}">${f.icon}<span><b>${f.label}</b><small>${f.hint}</small></span></button>`).join('')}
           </div>` : ''}
       </section>`;
     }
