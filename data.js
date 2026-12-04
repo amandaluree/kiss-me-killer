@@ -18,9 +18,15 @@ KMK.VICTIM = {
 KMK.CANDLES = 20; // actions before dawn
 
 KMK.FLIRTS = {
-  sweet:  { label: 'Sweet',  icon: '🤍', hint: 'tender, sincere' },
-  bold:   { label: 'Bold',   icon: '🔥', hint: 'daring, direct' },
-  wicked: { label: 'Wicked', icon: '🖤', hint: 'dark, teasing' },
+  sweet:  { label: 'Sweet',  icon: '🤍', hint: 'tender, sincere',
+            desc: 'Tender and sincere. You mean every word.',
+            eg: 'Asking if they\'re all right, a real compliment, holding their hand, remembering something they told you.' },
+  bold:   { label: 'Bold',   icon: '🔥', hint: 'daring, direct',
+            desc: 'Daring and physical. Something you do: you make the first move.',
+            eg: 'Pulling them close, a kiss without asking, stealing their drink, saying exactly what you want.' },
+  wicked: { label: 'Wicked', icon: '🖤', hint: 'dark, teasing',
+            desc: 'Dark and teasing. Something you say: words, not hands.',
+            eg: 'A joke about the dead Count, a crude line, a cruel little secret, a bit of mischief.' },
 };
 
 KMK.SUSPECTS = [

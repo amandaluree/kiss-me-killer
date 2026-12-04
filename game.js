@@ -341,8 +341,8 @@
         addClue(cl); S.line = `<b class="spot-name">${where}</b>${cl.text}`; N.haptic('medium');
       } else if (what === 'candles') {
         S.candles += FOUND_CANDLES;
-        S.line = `<b class="spot-name">${where}</b>Wedged out of sight, you found a bundle of fresh candles.<div class="found">🕯️ <b>+${FOUND_CANDLES} candles</b></div>`;
-        toast(`Found ${FOUND_CANDLES} spare candles.`); N.haptic('heavy');
+        S.line = `<b class="spot-name">${where}</b>Wedged out of sight, you found a bundle of fresh candles.<div class="found">🕯️ <b>+${FOUND_CANDLES} candles added to your night.</b>The look cost one, so you're up ${FOUND_CANDLES - 1}: ${S.candles - 1} until dawn.</div>`;
+        toast(`+${FOUND_CANDLES} candles: ${S.candles - 1} until dawn.`); N.haptic('heavy');
       } else if (what === 'page') {
         S.pages++;
         S.line = `<b class="spot-name">${where}</b>Folded into a crack in the wood, you found a torn page from the Count's diary, in his cramped hand.<div class="found">📖 <b>A diary page. Use it from your Notes to rule out one more suspect, weapon, or room.</b></div>`;
@@ -454,7 +454,7 @@
         + (sp.id === S.spaceStash ? `<div class="found">🕯️ Gathering your clothes, you found a bundle of candles someone had hidden there long ago. The night felt a little longer. <b>+${FOUND_CANDLES} candles</b></div>` : '')
         + (fresh ? newPageNote() : '');
       S.screen = 'trystScene'; N.haptic('heavy');
-      if (sp.id === S.spaceStash) { S.candles += FOUND_CANDLES; S.spaceStash = null; toast(`Found ${FOUND_CANDLES} spare candles.`); }
+      if (sp.id === S.spaceStash) { S.candles += FOUND_CANDLES; S.spaceStash = null; toast(`+${FOUND_CANDLES} candles: ${S.candles - K.TRYST_COST} until dawn.`); }
       for (let i = 0; i < K.TRYST_COST; i++) spend();
       if (S.screen === 'dawn') S.screen = 'trystScene';
       save(); render();
@@ -522,9 +522,10 @@
   const unseen = () => Math.max(0, S.clues.length - (S.notesSeen || 0));
 
   function hud() {
+    setTimeout(() => { hud.last = S && S.candles; });
     const pct = S.candles / K.CANDLES;
     return `<header class="hud">
-      <div class="candles" title="Actions left before dawn"><span class="flame">🕯️</span><b>${S.candles}</b><button class="music-btn" data-act="music">${musicIcon()}</button><small>until dawn</small>
+      <div class="candles${S.candles > (hud.last ?? S.candles) ? ' up' : ''}" title="Actions left before dawn"><span class="flame">🕯️</span><b>${S.candles}</b><button class="music-btn" data-act="music">${musicIcon()}</button><small>until dawn</small>
         <i class="bar"><i style="width:${pct * 100}%"></i></i></div>
       <nav>
         ${S.candles > 0 ? `<button data-act="map" class="${S.screen === 'manor' ? 'on' : ''}">🏰<span>Manor</span></button>` : ''}
@@ -740,8 +741,9 @@
         ${flirtOpen && !pendingTest(id) ? `<div class="sheet-back" data-act="closeFlirt"></div>
           <div class="sheet flirt-sheet" role="dialog" aria-modal="true" aria-label="How do you flirt?">
             <div class="sheet-head"><h3>How do you flirt?</h3><button class="sheet-x" data-act="closeFlirt" aria-label="Close">✕</button></div>
-            <p class="muted small">Flirting is free. The style they love warms them most. The one they hate cuts deep. The same style twice in a row does nothing.</p>
-            ${Object.entries(K.FLIRTS).map(([k, f]) => { const used = S.lastFlirt && S.lastFlirt[id] === k; return `<button class="flirt-pick ${used ? 'used' : ''}" data-act="flirt" data-style="${k}">${f.icon}<span><b>${f.label}</b><small>${used ? 'Just used. It won\'t work twice in a row.' : f.hint}</small></span></button>`; }).join('')}
+            <p class="muted small">Flirting is free, but it has consequences. The style they love warms them most. The one they hate cuts deep, and can push them toward killing you. The third style warms them a little. The same style twice in a row does nothing.</p>
+            <p class="small bio-tip"><b>Read their bio for a hint.</b> Tenderness or gentleness means Sweet. Nerve, daring, being grabbed, or being cornered means Bold. Dark jokes, mischief, crude talk, or cruelty means Wicked.</p>
+            ${Object.entries(K.FLIRTS).map(([k, f]) => { const used = S.lastFlirt && S.lastFlirt[id] === k; return `<button class="flirt-pick ${used ? 'used' : ''}" data-act="flirt" data-style="${k}">${f.icon}<span><b>${f.label}</b><small>${used ? 'Just used. It won\'t work twice in a row.' : f.desc}</small>${used ? '' : `<i class="eg">For example: ${f.eg}</i>`}</span></button>`; }).join('')}
           </div>` : ''}
       </section>`;
     }
