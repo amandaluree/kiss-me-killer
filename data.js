@@ -92,9 +92,9 @@ KMK.SUSPECTS = [
     },
     arc: {
       1: {
-        m: 'Azrael, softly: "Her name was Agnes. Plague year, 1348. I was sent to carry her up. I couldn\'t. I stayed instead, and she died anyway, and the wings went black."',
-        f: 'Seraphine, not looking at you: "They told me to kneel before something I didn\'t believe in. I declined. They called it pride. I call it posture."',
-        nb: 'Ash, tracing patterns in the frost: "I asked why we were never allowed to choose. That was the whole question. It turned out to be the wrong one to ask out loud."',
+        m: 'Azrael spoke softly. "Her name was Agnes. Plague year, 1348. I was sent to carry her up. I couldn\'t. I stayed instead, and she died anyway, and the wings went black."',
+        f: 'Seraphine didn\'t look at you when she spoke. "They told me to kneel before something I didn\'t believe in. I declined. They called it pride. I call it posture."',
+        nb: 'Ash traced patterns in the frost on the window. "I asked why we were never allowed to choose. That was the whole question. It turned out to be the wrong one to ask out loud."',
       },
       3: {
         m: '"I was sent here to stop Valentin," Azrael said. "He bought souls cheap and sold them dear. I failed. I\'ve been his guest for eleven years, watching. That\'s a punishment heaven didn\'t even have to design." He looked toward the grounds. "The groundskeeper leaves wildflowers on my windowsill. Every week. I pretend I don\'t know who."',
@@ -208,9 +208,9 @@ KMK.SUSPECTS = [
     },
     arc: {
       1: {
-        m: 'Ryker, quietly: "I did four years in Folsom. Came out with nothing. The Dogs met me at the gate with a bike and a sandwich. Never forgot that sandwich."',
-        f: 'Rox, flicking ash: "I was born in the clubhouse. On the pool table, if you can believe my mother. Forty bikers for uncles. I learned to negotiate before I learned to read."',
-        nb: 'Rook, picking at a label: "I showed up at nineteen with a bike that ran on hope and a name nobody had heard yet. Old Mae gave me a cot and didn\'t ask. That\'s family."',
+        m: 'Ryker spoke quietly, his eyes on his hands. "I did four years in Folsom. Came out with nothing. The Dogs met me at the gate with a bike and a sandwich. Never forgot that sandwich."',
+        f: 'Rox flicked the ash from her cigarette. "I was born in the clubhouse. On the pool table, if you can believe my mother. Forty bikers for uncles. I learned to negotiate before I learned to read."',
+        nb: 'Rook picked at the label on their bottle. "I showed up at nineteen with a bike that ran on hope and a name nobody had heard yet. Old Mae gave me a cot and didn\'t ask. That\'s family."',
       },
       3: {
         m: '"Valentin was selling the club out," Ryker said, low. "To people who pour concrete over men like me. I found out last week." His gentle hands curled into fists. "I\'ve got kids in that club. Not mine. Still mine." He glanced across the room. "And the clown\'s here. We ran off to the same carnival as kids. They\'d remember me smaller."',
@@ -324,9 +324,9 @@ KMK.SUSPECTS = [
     },
     arc: {
       1: {
-        m: 'Jasper, wiping a smear of paint: "I was born in a trailer behind the big top. First word was \'ta-da.\' True story. Mostly true. True enough to sell tickets."',
-        f: 'Juniper, picking glitter off her glove: "Ma used to say the greasepaint is armor. Put it on and nothing can touch you." A shrug. "She wasn\'t wearing any that night."',
-        nb: 'Jinx, quietly: "I grew up in the carnival. The Brannigan kid and I used to sneak onto the Ferris wheel after closing. They were the only one who never asked what I was. Just who."',
+        m: 'Jasper wiped at a smear of paint on his cheek. "I was born in a trailer behind the big top. First word was \'ta-da.\' True story. Mostly true. True enough to sell tickets."',
+        f: 'Juniper picked the glitter off her glove, one fleck at a time. "Ma used to say the greasepaint is armor. Put it on and nothing can touch you." A shrug. "She wasn\'t wearing any that night."',
+        nb: 'Jinx was quiet for a long moment before they spoke. "I grew up in the carnival. The Brannigan kid and I used to sneak onto the Ferris wheel after closing. They were the only one who never asked what I was. Just who."',
       },
       3: {
         m: '"The Count bought the Carnival of Ruin for a song," Jasper said, no punchline. "Then the big top burned down for the insurance money. My whole family was asleep inside. I was out back, practicing my bow."',
@@ -440,9 +440,9 @@ KMK.SUSPECTS = [
     },
     arc: {
       1: {
-        m: 'Lucien, almost to himself: "I was nineteen when it happened. I\'d just written my first sonnet. It was terrible. I still know it by heart."',
-        f: 'Lucienne, fanning herself: "Do you know why I chose this? My husband liked to say I would grow old and grateful. I declined both."',
-        nb: 'Lux, twisting a ring: "My mother asked the family priest to make me a proper son. Then a proper daughter. He said I was a proper Vesper. She never forgave him."',
+        m: 'Lucien spoke almost to himself. "I was nineteen when it happened. I\'d just written my first sonnet. It was terrible. I still know it by heart."',
+        f: 'Lucienne fanned herself slowly. "Do you know why I chose this? My husband liked to say I would grow old and grateful. I declined both."',
+        nb: 'Lux twisted a ring around one finger. "My mother asked the family priest to make me a proper son. Then a proper daughter. He said I was a proper Vesper. She never forgave him."',
       },
       3: {
         m: '"The Hollowhearts guarded our coffins by day for three hundred years," Lucien said. "Valentin was the first one I couldn\'t stand. He used to pat my head. In front of guests."',
@@ -555,9 +555,9 @@ KMK.SUSPECTS = [
     },
     arc: {
       1: {
-        m: 'Caelan, toying with a moth: "In my court, nobody ever told me no. I didn\'t know how much I wanted someone to."',
-        f: 'Elowen, softly: "I have never raised my voice. Not once in nine hundred years. My mother said a princess who shouts has already lost."',
-        nb: 'Wren, watching the water: "They argued for a century over whether to call me prince or princess. I settled it by refusing to answer to either."',
+        m: 'Caelan let a moth walk across his knuckles. "In my court, nobody ever told me no. I didn\'t know how much I wanted someone to."',
+        f: 'Elowen spoke softly. "I have never raised my voice. Not once in nine hundred years. My mother said a princess who shouts has already lost."',
+        nb: 'Wren watched the water in the fountain. "They argued for a century over whether to call me prince or princess. I settled it by refusing to answer to either."',
       },
       3: {
         m: '"Valentin swore a bargain on his name," Caelan said. "A year of his children\'s laughter for a year of my court\'s luck. He broke it. A Hollowheart, breaking a fae bargain." He smiled thinly. "I\'d nearly admire it."',
@@ -671,9 +671,9 @@ KMK.SUSPECTS = [
     },
     arc: {
       1: {
-        m: 'Silas, rubbing the back of his neck: "When I was a kid I broke my brother\'s arm without meaning to. Just grabbed him too hard. I\'ve been holding everything like eggshells ever since."',
-        f: 'Sloane, staring at her boots: "First time I turned, I was fifteen. Woke up in a sheep pen. Every sheep alive, curled up around me like I was one of them. Nobody believes that part."',
-        nb: 'Sage, very quietly: "When I was little I thought the moon was talking to me. Turns out it was. It just never says anything kind."',
+        m: 'Silas rubbed the back of his neck. "When I was a kid I broke my brother\'s arm without meaning to. Just grabbed him too hard. I\'ve been holding everything like eggshells ever since."',
+        f: 'Sloane stared down at her boots. "First time I turned, I was fifteen. Woke up in a sheep pen. Every sheep alive, curled up around me like I was one of them. Nobody believes that part."',
+        nb: 'Sage spoke very quietly. "When I was little I thought the moon was talking to me. Turns out it was. It just never says anything kind."',
       },
       3: {
         m: '"The Count kept a cage in the cellar," Silas said. "For full moons. Called it charity. I thanked him every month for eleven years." His hands curled. "I\'d lock myself in. He\'d check the bolt. Every time."',

@@ -19,6 +19,8 @@
   let flirtOpen = false; // the flirt-style sheet on a suspect's screen
   let cardAt = null; // which conversation card is showing (null = the newest)
   let armed = null; // an answer tapped once: tap it again to say it
+  let armedPage = null; // a diary page aimed at a category: tap again to use it
+  const FOUND_CANDLES = 3; // a bundle of spare candles hidden in a room or a private place
   let lastView = '', revealCard = false;
   let genders = loadGenders();
 
@@ -73,7 +75,7 @@
       s.logs = {}; if (s.with && s.line) s.logs[s.with] = [s.line];
       s.v = 2;
     }
-    s.logs = s.logs || {};
+    s.logs = s.logs || {}; s.stash = s.stash || {}; s.pages = s.pages || 0;
     return s;
   }
 
@@ -185,7 +187,9 @@
       v: 2, genders: Object.assign({}, genders), player: Object.assign({}, player), solution, roomCards, susCards,
       candles: K.CANDLES, searched: {}, questioned: {}, confided: {}, meter, logs: {}, tryst: {},
       clues: [], marks: {}, positions: {}, here: null, with: null, line: null, screen: 'prologue', page: 0, ending: null,
+      stash: {}, spaceStash: K.SPACES ? rand(K.SPACES).id : null, pages: 0,
     };
+    shuffle(K.ROOMS.map(r => r.id)).slice(0, 4).forEach((r, i) => S.stash[r] = i < 2 ? 'candles' : 'page');
     scatter();
     save();
   }
@@ -322,6 +326,16 @@
       S.searched[r] = true;
       const cl = clueFromRoom(r, S.roomCards[r]);
       addClue(cl); S.line = cl.text; N.haptic('medium');
+      if (S.stash[r] === 'candles') {
+        S.candles += FOUND_CANDLES;
+        S.line += `<div class="found">🕯️ Wedged behind a loose stone, you also found a bundle of fresh candles. <b>+${FOUND_CANDLES} candles</b></div>`;
+        toast(`Found ${FOUND_CANDLES} spare candles.`); N.haptic('heavy');
+      } else if (S.stash[r] === 'page') {
+        S.pages++;
+        S.line += '<div class="found">📖 Folded into a crack in the wood, you also found a torn page from the Count\'s diary, in his cramped hand. <b>Use it from your Notes to rule out one more suspect, weapon, or room.</b></div>';
+        toast('Found a page from the Count\'s diary.'); N.haptic('heavy');
+      }
+      delete S.stash[r];
       spend(); save(); render();
     },
     talk(el) {
@@ -423,13 +437,29 @@
         + paras.map(p => `<p>${p}</p>`).join('')
         + '<div class="fade-black"><span>❦</span></div>'
         + `<div class="afterglow"><small>Afterwards</small>${T(isKiller ? t.afterKiller : t.after, id)}<div class="line">${cl.text}</div></div>`
+        + (sp.id === S.spaceStash ? `<div class="found">🕯️ Gathering your clothes, you found a bundle of candles someone had hidden there long ago. The night felt a little longer. <b>+${FOUND_CANDLES} candles</b></div>` : '')
         + (fresh ? newPageNote() : '');
       S.screen = 'trystScene'; N.haptic('heavy');
+      if (sp.id === S.spaceStash) { S.candles += FOUND_CANDLES; S.spaceStash = null; toast(`Found ${FOUND_CANDLES} spare candles.`); }
       for (let i = 0; i < K.TRYST_COST; i++) spend();
       if (S.screen === 'dawn') S.screen = 'trystScene';
       save(); render();
     },
     trystDone() { S.screen = S.candles > 0 ? 'suspect' : 'dawn'; S.line = null; save(); render(); },
+    usePage(el) {
+      const kind = el.dataset.kind;
+      if (!S.pages || !pageTargets(kind).length) return;
+      if (armedPage !== kind) { armedPage = kind; N.haptic('light'); return render(); }
+      armedPage = null;
+      const pool = pageTargets(kind), open = pool.filter(x => itemStatus(kind, x).st === 'open'), id = rand(open.length ? open : pool);
+      const name = kind === 'suspect' ? who(id).short : byId(kind === 'weapon' ? K.WEAPONS : K.ROOMS, id).name;
+      const text = kind === 'suspect' ? `The Count's diary placed ${name} far from him at midnight, in his own hand. ${name} couldn't have done it.`
+        : kind === 'weapon' ? `The Count's diary noted that the ${name} had been locked away all evening. It wasn't used.`
+        : `The Count's diary said the ${name} had been locked since dusk. Nobody died there.`;
+      S.pages--;
+      addClue({ kind, id, src: 'diary', evidence: true, text });
+      N.haptic('heavy'); save(); render();
+    },
     notebook() { S.screen = 'notebook'; render(); save(); }, // render marks the clues as seen
     mark(el) {
       const key = el.dataset.key, cycle = [undefined, 'x', 'q', 'star'];
@@ -466,6 +496,13 @@
 
   /* ---------- screens ---------- */
   let menuScreen = 'title', bookKey = null;
+
+  /* what a diary page can still rule out: anything not the truth and not already proven */
+  const pageTargets = kind => (kind === 'suspect' ? K.SUSPECTS : kind === 'weapon' ? K.WEAPONS : K.ROOMS).map(x => x.id)
+    .filter(id => id !== S.solution[kind] && itemStatus(kind, id).st !== 'cleared');
+  const clueSource = c => c.src === 'diary' ? '📖 The Count\'s diary'
+    : c.evidence ? ico('room', byId(K.ROOMS, c.src.slice(5)), 'tiny') + byId(K.ROOMS, c.src.slice(5)).name
+    : miniFace(c.src.slice(4), 'tiny') + who(c.src.slice(4)).short;
 
   /* clues found since you last opened your notes: shown as a bubble on the Notes button */
   const unseen = () => Math.max(0, S.clues.length - (S.notesSeen || 0));
@@ -543,6 +580,7 @@
           <li><b>They ask questions too.</b> When you question someone, ask for a secret, or grow close, they may turn it around on you. Tap an answer to choose it, then tap it again to say it. The right one warms them; the wrong one hurts.</li>
           <li>At 70, they'll <b>confide</b> a second secret.</li>
           <li>Searching, questioning, and asking for secrets burn a <b>candle</b>. At dawn you must accuse.</li>
+          <li><b>Search everywhere.</b> Some rooms hide spare candles, and others hide torn pages from the Count's diary that rule out one more suspect, weapon, or room. One of the private places you can slip away to hides candles too.</li>
           <li>If testimony ever clears <em>every</em> weapon or <em>every</em> room, someone lied, and the liar is your killer.</li>
           <li><b>Slip away.</b> At 100, you can steal away somewhere private. It costs ${K.TRYST_COST} candles. Afterwards they'll whisper something, but the killer whispers lies.</li>
           <li>Solve it with an innocent at 80 or more, and you leave together.</li>
@@ -711,12 +749,17 @@
       });
       const fresh = S.clues.slice(S.notesSeen || 0).reverse(), firstLook = !S.notesHelp;
       const clueCard = (c, isNew) => {
-        const src = c.evidence ? ico('room', byId(K.ROOMS, c.src.slice(5)), 'tiny') + byId(K.ROOMS, c.src.slice(5)).name : miniFace(c.src.slice(4), 'tiny') + who(c.src.slice(4)).short;
+        const src = clueSource(c);
         return `<div class="clue ${c.evidence ? 'ev' : 'ts'}"><small>${src}${c.evidence ? ' · evidence' : ' · testimony'}${isNew ? '<b class="new-tag">New</b>' : ''}</small>${c.text}</div>`;
       };
       h = hud() + `<section class="page notebook">
         <h2>Detective's notebook</h2>
         ${fresh.length ? `<div class="fresh"><h3>New since you last looked</h3><div class="clues">${fresh.map(c => clueCard(c, true)).join('')}</div></div>` : ''}
+        ${S.pages ? `<div class="diary"><h3>📖 Diary pages · ${S.pages}</h3>
+          <p class="small">Tear out a page to rule out one more, for certain. Tap a choice, then tap it again to use it.</p>
+          <div class="diary-row">${['suspect', 'weapon', 'room'].map(k => { const n = pageTargets(k).length, on = armedPage === k;
+            return `<button class="btn${on ? ' armed' : ''}" data-act="usePage" data-kind="${k}" ${n ? '' : 'disabled'}>${on ? 'Tap again' : 'A ' + k}<small>${n ? (on ? 'to use a page' : n + ' left to rule out') : 'nothing left'}</small></button>`; }).join('')}</div>
+        </div>` : ''}
         <details class="notes-help"${firstLook ? ' open' : ''}>
           <summary>How your notes work</summary>
           <ul>
@@ -726,6 +769,7 @@
             <li><b>No line</b> means it hasn't been ruled out yet. The truth is somewhere in there.</li>
             <li><b>Your own marks.</b> Tap any entry to mark it ✗ ruled out, ? suspicious, or ★ my pick. They're only for you.</li>
             <li><b>Catch the liar.</b> If every weapon or every room ends up ruled out, someone lied. Whoever vouched for the real one is your killer.</li>
+            <li><b>Diary pages.</b> Some rooms hide torn pages from the Count's diary. Each one rules out one more suspect, weapon, or room, for certain.</li>
             <li><b>Clues</b> are listed at the bottom, newest first. When you find something new, the Notes button shows a bubble.</li>
           </ul>
         </details>`;
@@ -932,7 +976,7 @@
     const fn = A[el.dataset.act];
     if (!['openFlirt', 'flirt'].includes(el.dataset.act)) flirtOpen = false;
     if (el.dataset.act !== 'answer') armed = null;
-    Music.start(); // browsers only allow sound after a tap
+    if (el.dataset.act !== 'usePage') armedPage = null;
     if (fn) fn(el);
   });
 
@@ -956,7 +1000,8 @@
   };
   A.music = () => { Music.toggle(); drawMute(); N.haptic('light'); };
   $mute.addEventListener('click', A.music);
-  document.addEventListener('pointerdown', () => Music.start(), { once: true });
+  // sound may only start from a completed tap on iOS (not a finger-down), so try on every tap and touch end
+  ['click', 'touchend'].forEach(ev => document.addEventListener(ev, () => Music.start(), { capture: true, passive: true }));
   drawMute();
 
   window.KMKDebug = { state: () => S }; // handy while testing in a browser

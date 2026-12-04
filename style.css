@@ -240,7 +240,7 @@ h1 span { color: var(--blood2); font-style: italic; }
 .afterglow small { display: block; font-style: normal; color: #b48cff; letter-spacing: .2em; text-transform: uppercase; font-size: 12px; margin-bottom: 6px; }
 .afterglow .line { font-style: normal; margin-top: 10px; }
 
-.beat { margin-top: 12px; padding-top: 12px; border-top: 1px dashed #ffffff22; font-style: italic; color: #f4e9d8; }
+.beat { margin-top: 12px; padding-top: 12px; border-top: 1px dashed #ffffff22; color: #f4e9d8; }
 .beat small { display: block; font-style: normal; color: var(--blood2); letter-spacing: .15em; margin-bottom: 4px; }
 /* danger: temper and warnings */
 .temper { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 6px auto 0; padding: 3px 10px; width: max-content; border-radius: 999px; background: #0b0506c7; font-size: 12px; }
@@ -550,3 +550,15 @@ body.hud-on .mute { display: none; }
 .notes-tip small { display: block; font-size: 15px; color: var(--muted); line-height: 1.4; margin-top: 2px; }
 .notes-tip.has-new { border-color: var(--blood2); box-shadow: 0 0 14px #e0283a55; }
 .notes-tip.has-new b { color: var(--red-text); }
+
+/* spare candles and diary pages */
+.found { margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: #2a1a0c99; border: 1px solid #d9b26a66; }
+.found b { display: block; color: var(--gold); font-weight: 600; margin-top: 4px; }
+.found img.ui { width: 22px; height: 22px; vertical-align: -5px; }
+.diary { padding: 12px; border-radius: 14px; border: 1px solid var(--gold); background: #2a1a0c66; }
+.diary h3 { margin-top: 0; }
+.diary h3 img.ui { width: 22px; height: 22px; vertical-align: -5px; }
+.diary-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+.diary-row .btn { padding: 10px 4px; font-size: 16px; }
+.diary-row .btn small { font-size: 13px; }
+.diary-row .btn.armed { border-color: var(--gold); background: #2a1a0c; box-shadow: 0 0 0 1px var(--gold), 0 0 16px #d9b26a44; }

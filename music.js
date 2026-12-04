@@ -169,15 +169,22 @@ window.Music = (() => {
     return true;
   }
 
+  /* iOS: let the music play as music (not muted by the silent switch while it's on), or step aside when muted */
+  function session(type) { try { if (navigator.audioSession) navigator.audioSession.type = type; } catch (e) {} }
+
   function play() {
+    session('playback');
     if (playTrack()) return;
     if (!ctx) setup();
-    if (ctx.state === 'suspended') ctx.resume();
+    // iOS only wakes audio inside a completed tap, and needs a sound played there to unlock it
+    if (ctx.state !== 'running') ctx.resume();
+    const s = ctx.createBufferSource(); s.buffer = ctx.createBuffer(1, 1, 22050); s.connect(ctx.destination); s.start(0);
     if (!out) { out = newOut(); ramp(out, 1, .1); }
     if (!timer) { nextBar = ctx.currentTime + .1; tick(); timer = setInterval(tick, 1000); }
     ramp(master, .9, 3);
   }
   function stop() {
+    session('ambient');
     if (audio) audio.pause();
     if (!ctx) return;
     ramp(master, 0, .6);
@@ -194,7 +201,7 @@ window.Music = (() => {
     const old = out; out = newOut();
     if (old) { ramp(old, 0, 2.5); setTimeout(() => old.disconnect(), 9000); }
     ramp(out, 1, m === 'main' ? 4 : 2);
-    if (ctx.state === 'suspended') ctx.resume();
+    if (ctx.state !== 'running') ctx.resume();
     nextBar = ctx.currentTime + .15; tick();
     if (!timer) timer = setInterval(tick, 1000);
   }
@@ -207,7 +214,12 @@ window.Music = (() => {
 
   return {
     /* call from a tap: browsers and iOS only allow sound to start from one */
-    start() { if (started) return; started = true; if (!muted) play(); },
+    /* call on every tap: the first one starts the music, later ones wake it if iOS suspended it */
+    start() {
+      started = true;
+      if (muted || document.hidden) return;
+      if (!ctx || ctx.state !== 'running' || !timer) play();
+    },
     toggle() {
       muted = !muted; localStorage.setItem(KEY, muted ? 'off' : 'on');
       started = true; muted ? stop() : play();
