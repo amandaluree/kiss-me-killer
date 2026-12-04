@@ -17,6 +17,9 @@
   let S = null; // game state
   let sheet = null; // which accusation choice sheet is open: 'suspect' | 'weapon' | 'room'
   let flirtOpen = false; // the flirt-style sheet on a suspect's screen
+  const FLIRT_WAIT = 5 * 60 * 1000; // one flirt with each suspect every five real minutes
+  const flirtWait = id => Math.max(0, ((S.flirtAt && S.flirtAt[id]) || 0) + FLIRT_WAIT - Date.now());
+  const clock = ms => { const t = Math.ceil(ms / 1000); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
   let cardAt = null; // which conversation card is showing (null = the newest)
   let armed = null; // an answer tapped once: tap it again to say it
   let armedPage = null; // a diary page aimed at a category: tap again to use it
@@ -371,7 +374,8 @@
     flirt(el) {
       const id = S.with, s = sus(id), style = el.dataset.style;
       flirtOpen = false;
-      if (pendingTest(id)) return;
+      if (pendingTest(id) || flirtWait(id)) return;
+      (S.flirtAt = S.flirtAt || {})[id] = Date.now();
       // cooldown: the same style twice in a row stops working until you change it up or a candle burns
       S.lastFlirt = S.lastFlirt || {};
       const stale = S.lastFlirt[id] === style;
@@ -486,7 +490,7 @@
     pick(el) { S.pick[el.dataset.kind] = el.dataset.id; sheet = null; N.haptic('light'); save(); render(); },
     openSheet(el) { sheet = el.dataset.kind; render(); const on = document.querySelector('.sheet .pick.on') || document.querySelector('.sheet .pick'); on && on.focus(); },
     closeSheet() { sheet = null; render(); },
-    openFlirt() { if (pendingTest(S.with)) return; flirtOpen = true; render(); const b = document.querySelector('.flirt-sheet .flirt-pick'); b && b.focus(); },
+    openFlirt() { if (pendingTest(S.with) || flirtWait(S.with)) return; flirtOpen = true; render(); const b = document.querySelector('.flirt-sheet .flirt-pick'); b && b.focus(); },
     closeFlirt() { flirtOpen = false; render(); },
     confirmAccuse() {
       const p = S.pick || {};
@@ -591,7 +595,7 @@
           <li><b>Search rooms</b> for physical evidence. Evidence never lies. Each room has three hiding spots: one hides the clue, one hides spare candles (or a page of the Count's diary), and one hides nothing. Pick one. For another candle, you get a second chance.</li>
           <li><b>Question suspects.</b> Innocents tell the truth. <em>The killer lies</em>, and sounds exactly like everyone else.</li>
           <li><b>Their heart.</b> Every suspect has a meter from 0 to 100, and everyone starts at 50: neutral. At 0, they kill you. At 100, they're yours.</li>
-          <li><b>Flirt</b> to warm them up. It's free, but each suspect loves one style and hates another (their bio hints which). The style they hate cuts deep, and some fuses are shorter than others. The same style twice in a row does nothing until you mix it up or time passes.</li>
+          <li><b>Flirt</b> to warm them up. It's free, but each suspect loves one style and hates another (their bio hints which). The style they hate cuts deep, and some fuses are shorter than others. You get one flirt with each suspect every five minutes, so choose well. The same style twice in a row does nothing until you mix it up or time passes.</li>
           <li><b>Closeness is earned.</b> Past 70, flirting alone moves them slowly. Honest answers and shared secrets do the rest.</li>
           <li><b>They ask questions too.</b> When you question someone, ask for a secret, or grow close, they may turn it around on you. Tap an answer to choose it, then tap it again to say it. The right one warms them; the wrong one hurts.</li>
           <li>At 70, they'll <b>confide</b> a second secret.</li>
@@ -732,7 +736,8 @@
           <small class="muted">Tap an answer to choose it, then tap it again to say it. You can't take it back.</small></div>`; })() : `
         <div class="actions">
           <button class="btn" data-act="question" ${S.questioned[id] ? 'disabled' : ''}>${S.questioned[id] ? 'Already questioned' : '❓ Question · 1 🕯️'}</button>
-          <button class="btn flirt-open" data-act="openFlirt">♥ Flirt</button>
+          ${flirtWait(id) ? `<button class="btn flirt-open" data-act="openFlirt" disabled>♥ Flirt<small data-wait="${id}">Again in ${clock(flirtWait(id))}</small></button>`
+            : '<button class="btn flirt-open" data-act="openFlirt">♥ Flirt</button>'}
           <button class="btn primary" data-act="confide" ${S.confided[id] || v < M.confide ? 'disabled' : ''}>
             ${S.confided[id] ? 'Secret shared' : v < M.confide ? `🔒 Ask for a secret<small>Unlocks at ${M.confide}</small>` : '🗝️ Ask for a secret · 1 🕯️'}</button>
           ${K.TRYST && K.TRYST[id] ? `<button class="btn tryst-btn" data-act="slipAway" ${canTryst(id) ? '' : 'disabled'}>${
@@ -742,7 +747,7 @@
         ${flirtOpen && !pendingTest(id) ? `<div class="sheet-back" data-act="closeFlirt"></div>
           <div class="sheet flirt-sheet" role="dialog" aria-modal="true" aria-label="How do you flirt?">
             <div class="sheet-head"><h3>How do you flirt?</h3><button class="sheet-x" data-act="closeFlirt" aria-label="Close">✕</button></div>
-            <p class="muted small">Flirting is free. The style they love warms them most. The one they hate cuts deep. The same style twice in a row does nothing.</p>
+            <p class="muted small">Flirting is free, but you only get one pick, then five minutes before you can flirt with them again. The style they love warms them most. The one they hate cuts deep. The same style twice in a row does nothing.</p>
             ${Object.entries(K.FLIRTS).map(([k, f]) => { const used = S.lastFlirt && S.lastFlirt[id] === k; return `<button class="flirt-pick ${used ? 'used' : ''}" data-act="flirt" data-style="${k}">${f.icon}<span><b>${f.label}</b><small>${used ? 'Just used. It won\'t work twice in a row.' : f.hint}</small></span></button>`; }).join('')}
           </div>` : ''}
       </section>`;
@@ -1027,6 +1032,12 @@
   // sound may only start from a completed tap on iOS (not a finger-down), so try on every tap and touch end
   ['click', 'touchend'].forEach(ev => document.addEventListener(ev, () => Music.start(), { capture: true, passive: true }));
   drawMute();
+  setInterval(() => {
+    const el = document.querySelector('[data-wait]'); if (!el || !S) return;
+    const left = flirtWait(el.dataset.wait);
+    if (left) el.textContent = 'Again in ' + clock(left);
+    else if (!document.querySelector('.sheet')) render();
+  }, 1000);
 
   window.KMKDebug = { state: () => S }; // handy while testing in a browser
   renderMenu();
