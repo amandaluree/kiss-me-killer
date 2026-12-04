@@ -39,7 +39,8 @@
   const M = {
     start: 50, confide: 70, love: 80, tryst: 100,
     soft: 70,                     // above this, flirting alone moves them less: the rest is earned
-    liked: 6, likedHigh: 3, neutral: 3, neutralHigh: 1, hated: 12,
+    // one flirt per suspect every 5 minutes: with the style they love, about 30 minutes from 50 to 100
+    liked: 10, likedHigh: 6, neutral: 5, neutralHigh: 3, hated: 12,
     right: 10, wrong: 15,         // answering when they question you back
     deepTest: 85,                 // crossing this, they ask you something serious
     killer: 1.5,                  // the killer's losses hit harder: a shorter fuse
