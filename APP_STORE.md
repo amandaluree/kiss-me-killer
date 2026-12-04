@@ -34,6 +34,10 @@ After changing any game file, push to GitHub. The next Codemagic build picks it 
 | SKU | `com.kissmekiller.app` |
 | Subtitle (30 max) | A Dark Romance Murder Mystery |
 | Category | Games → Adventure (secondary: Games → Role Playing) |
+| Support URL | https://amandaluree.github.io/kiss-me-killer-site/support/ |
+| Privacy Policy URL | https://amandaluree.github.io/kiss-me-killer-site/privacy/ |
+| Marketing URL (optional) | https://amandaluree.github.io/kiss-me-killer-site/ |
+| Copyright | 2026 Corvid Hill Press |
 | Keywords (100 max) | `murder mystery,romance,detective,whodunit,dating,vampire,fae,werewolf,dark fantasy,deduction,LGBTQ` |
 
 **Promotional text** (170 max)
