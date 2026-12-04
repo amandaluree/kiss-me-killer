@@ -376,9 +376,10 @@
       S.lastFlirt = S.lastFlirt || {};
       const stale = S.lastFlirt[id] === style;
       S.lastFlirt[id] = style;
+      const f = K.FLIRTS[style], tag = `<div class="flirt-tag ${style}">${f.icon} ${f.label}</div>`;
       if (stale && style !== s.hates) {
         const tired = K.FLIRT_TIRED && K.FLIRT_TIRED[id];
-        addCard(id, (tired ? T(tired, id) : 'You had used that line on them already.') + '<div class="gain bad">no change · try another style, or come back later</div>');
+        addCard(id, tag + (tired ? T(tired, id) : 'You had used that line on them already.') + '<div class="gain bad">no change · try another style, or come back later</div>');
         N.haptic('light'); save(); return render();
       }
       const before = S.meter[id], high = before >= M.soft;
@@ -388,7 +389,7 @@
       if (shift(id, d)) return render();
       // the closer you are, the further the flirt goes
       const tier = before >= 85 ? 2 : before >= 65 ? 1 : 0, more = K.FLIRT_MORE && K.FLIRT_MORE[id] && K.FLIRT_MORE[id][style] && K.FLIRT_MORE[id][style][tier];
-      let line = T(more || s.flirt[style], id) + change(d) + beats(id, before);
+      let line = tag + T(more || s.flirt[style], id) + change(d) + beats(id, before);
       if (style === s.hates) line += warnBeat(id, T(K.DANGER[id].warn[warnLevel(id)], id));
       addCard(id, line);
       // once they're at 85, they want to know who you really are before it goes further (once each)
@@ -741,9 +742,8 @@
         ${flirtOpen && !pendingTest(id) ? `<div class="sheet-back" data-act="closeFlirt"></div>
           <div class="sheet flirt-sheet" role="dialog" aria-modal="true" aria-label="How do you flirt?">
             <div class="sheet-head"><h3>How do you flirt?</h3><button class="sheet-x" data-act="closeFlirt" aria-label="Close">✕</button></div>
-            <p class="muted small">Flirting is free, but it has consequences. The style they love warms them most. The one they hate cuts deep, and can push them toward killing you. The third style warms them a little. The same style twice in a row does nothing.</p>
-            <p class="small bio-tip"><b>Read their bio for a hint.</b> Tenderness or gentleness means Sweet. Nerve, daring, being grabbed, or being cornered means Bold. Dark jokes, mischief, crude talk, or cruelty means Wicked.</p>
-            ${Object.entries(K.FLIRTS).map(([k, f]) => { const used = S.lastFlirt && S.lastFlirt[id] === k; return `<button class="flirt-pick ${used ? 'used' : ''}" data-act="flirt" data-style="${k}">${f.icon}<span><b>${f.label}</b><small>${used ? 'Just used. It won\'t work twice in a row.' : f.desc}</small>${used ? '' : `<i class="eg">For example: ${f.eg}</i>`}</span></button>`; }).join('')}
+            <p class="muted small">Flirting is free. The style they love warms them most. The one they hate cuts deep. The same style twice in a row does nothing.</p>
+            ${Object.entries(K.FLIRTS).map(([k, f]) => { const used = S.lastFlirt && S.lastFlirt[id] === k; return `<button class="flirt-pick ${used ? 'used' : ''}" data-act="flirt" data-style="${k}">${f.icon}<span><b>${f.label}</b><small>${used ? 'Just used. It won\'t work twice in a row.' : f.hint}</small></span></button>`; }).join('')}
           </div>` : ''}
       </section>`;
     }

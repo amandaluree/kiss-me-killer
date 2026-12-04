@@ -575,11 +575,12 @@ body.hud-on .mute { display: none; }
 .btn.spot.done.nothing { opacity: .7; } .btn.spot.done.nothing small { color: var(--muted); }
 .spot-name { display: block; color: var(--gold); font-weight: 400; font-size: 15px; letter-spacing: .1em; text-transform: uppercase; margin-bottom: 6px; }
 
-/* flirt styles: what each means, with examples */
-.flirt-pick small { display: block; color: var(--ink); }
-.flirt-pick .eg { display: block; margin-top: 4px; color: var(--muted); font-size: 15px; line-height: 1.4; }
-.bio-tip { margin: 0 0 10px; padding: 8px 10px; border-radius: 10px; background: #2a1a0c66; border: 1px solid #d9b26a44; line-height: 1.45; }
-.bio-tip b { color: var(--gold); font-weight: 600; }
+/* a flirt card says which style you used */
+.flirt-tag { display: flex; width: fit-content; align-items: center; gap: 6px; margin-bottom: 8px; padding: 2px 10px 2px 8px; border-radius: 999px;
+  font-size: 14px; letter-spacing: .12em; text-transform: uppercase; border: 1px solid currentColor; }
+.flirt-tag.sweet { color: #f3e6ea; background: #f3e6ea14; }
+.flirt-tag.bold { color: #ff9a5c; background: #ff9a5c14; }
+.flirt-tag.wicked { color: #c9a6ff; background: #c9a6ff14; }
 /* the candle count glows when you find more */
 .candles.up b { animation: candle-up 1.6s ease-out; }
 @keyframes candle-up { 0%, 30% { color: #fff; text-shadow: 0 0 14px var(--gold), 0 0 28px var(--gold); transform: scale(1.25); } }
