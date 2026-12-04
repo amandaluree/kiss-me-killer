@@ -1019,7 +1019,7 @@
   /* the music toggle: in the top bar during play, in the corner everywhere else */
   const $mute = document.getElementById('mute');
   const drawMute = () => {
-    document.querySelectorAll('#mute, .music-btn').forEach(b => { b.innerHTML = musicIcon(); b.setAttribute('aria-label', Music.muted() ? 'Music is off. Turn it on.' : 'Music is on. Mute it.'); b.setAttribute('aria-pressed', String(!Music.muted())); });
+    document.querySelectorAll('#mute, .music-btn').forEach(b => { b.innerHTML = musicIcon() + (b.id === 'mute' && Music.muted() ? '<span>Play music</span>' : ''); b.setAttribute('aria-label', Music.muted() ? 'Music is off. Play music.' : 'Music is on. Mute it.'); b.setAttribute('aria-pressed', String(!Music.muted())); });
     document.body.classList.toggle('hud-on', !!$screen.querySelector('.hud'));
   };
   A.music = () => { Music.toggle(); drawMute(); N.haptic('light'); };

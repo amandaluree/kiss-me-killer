@@ -524,7 +524,10 @@ body.hud-on .mute { display: none; }
 .music-btn { position: relative; grid-row: 1; align-self: center; width: 32px; height: 32px; margin: -6px 0 -6px 4px; display: grid; place-items: center; background: none; border: 0; color: var(--gold); padding: 0; }
 .music-btn::after { content: ''; position: absolute; inset: -6px; }
 .candles { grid-template-columns: auto auto auto; }
-.music-btn[aria-pressed="false"], .mute[aria-pressed="false"] { color: var(--muted); }
+.music-btn[aria-pressed="false"] { color: var(--muted); }
+/* music starts off: the corner button says so in words */
+.mute[aria-pressed="false"] { width: auto; padding: 0 14px 0 10px; border-radius: 22px; display: flex; gap: 6px; align-items: center;
+  font: inherit; font-size: 14px; letter-spacing: .1em; text-transform: uppercase; }
 @media (prefers-reduced-motion: reduce) { .card-stack .card, .meter.big.danger { animation: none; } .m-bar i { transition: none; } }
 .beat small { color: var(--red-text); }
 .candles .flame { grid-column: 1; } .candles b { grid-row: 1; grid-column: 2; } .candles .music-btn { grid-column: 3; }

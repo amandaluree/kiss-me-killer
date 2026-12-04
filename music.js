@@ -12,7 +12,7 @@ window.Music = (() => {
   'use strict';
   const TRACKS = {}; // e.g. { main: 'music/main.mp3', death: 'music/death.mp3', love: 'music/love.mp3' }
   const KEY = 'kmk-music-v1';
-  let muted = localStorage.getItem(KEY) === 'off';
+  let muted = localStorage.getItem(KEY) !== 'on'; // off until the player turns it on
   let ctx = null, master = null, out = null, timer = null, started = false, nextBar = 0, bar = 0, loops = 0;
   let mood = 'main', audio = null;
 
