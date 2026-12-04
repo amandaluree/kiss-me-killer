@@ -72,4 +72,21 @@ After changing any game file, push to GitHub. The next Codemagic build picks it 
 >
 > Kiss Me, Killer contains non-graphic violence and suggestive romantic themes.
 
+## App Review Information
+
+- **Sign-in required:** No (leave unchecked). The game has no accounts.
+- **Contact information:** your name, phone and email. Only Apple sees these.
+- **Notes** (copy and paste):
+
+> Kiss Me, Killer is a single-player murder mystery with romance. There are no accounts, purchases, ads, or network connections; all progress is saved on the device.
+>
+> How to play: tap New mystery, choose your pronouns, look, and who you're interested in, then Enter the masquerade. Tap rooms on the manor map to move, search hiding spots for clues, and talk to the suspects. Accuse a suspect, weapon, and room at any time from Accuse.
+>
+> Things that might look like bugs but are intended:
+> • Flirting with a suspect has a 5-minute real-time cooldown per suspect. The Flirt button shows a countdown ("Again in 4:59") and you can flirt with other suspects meanwhile.
+> • Music is off by default. Tap Play music (top right) to hear it.
+> • Each action except flirting burns a candle. At 0 candles the night ends and you must accuse.
+>
+> Content: non-graphic murder themes and suggestive romance that fades to black, with no nudity or explicit content. Rated 17+.
+
 Avoid putting "Clue" or "Cluedo" in the name, keywords or description: they're trademarks, and App Review rejects listings that use them.
