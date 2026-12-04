@@ -21,6 +21,14 @@
   let armed = null; // an answer tapped once: tap it again to say it
   let armedPage = null; // a diary page aimed at a category: tap again to use it
   const FOUND_CANDLES = 3; // a bundle of spare candles hidden in a room or a private place
+  const LOOKS = 2; // hiding spots you can search per room: one look, and one second chance
+  const NOTHING = ['Nothing but dust and old wax.', 'Nothing. Someone had been through it before you.', 'Only cobwebs, and the smell of dead roses.', 'Nothing there but a dropped hairpin, and it meant nothing.'];
+  /* which of a room's three spots hides the clue, the candles (or a diary page), and nothing; set once per game */
+  const roomDone = r => S.searched[r] || ((S.picks || {})[r] || []).length >= LOOKS; // ✓ on the map
+  function spotsOf(r) {
+    S.spots = S.spots || {}; S.picks = S.picks || {};
+    return S.spots[r] = S.spots[r] || shuffle(['clue', S.stash && S.stash[r] === 'page' ? 'page' : 'candles', 'nothing']);
+  }
   let lastView = '', revealCard = false;
   let genders = loadGenders();
 
@@ -189,7 +197,8 @@
       clues: [], marks: {}, positions: {}, here: null, with: null, line: null, screen: 'prologue', page: 0, ending: null,
       stash: {}, spaceStash: K.SPACES ? rand(K.SPACES).id : null, pages: 0,
     };
-    shuffle(K.ROOMS.map(r => r.id)).slice(0, 4).forEach((r, i) => S.stash[r] = i < 2 ? 'candles' : 'page');
+    shuffle(K.ROOMS.map(r => r.id)).slice(0, 2).forEach(r => S.stash[r] = 'page');
+    S.spots = {}; S.picks = {};
     scatter();
     save();
   }
@@ -320,22 +329,27 @@
     prevPage() { if (S.page > 0) S.page--; save(); render(); },
     map() { S.screen = 'manor'; S.with = null; S.line = null; save(); render(); },
     room(el) { S.here = el.dataset.id; S.screen = 'room'; S.line = null; save(); render(); },
-    search() {
-      const r = S.here;
-      if (S.searched[r]) return;
-      S.searched[r] = true;
-      const cl = clueFromRoom(r, S.roomCards[r]);
-      addClue(cl); S.line = cl.text; N.haptic('medium');
-      if (S.stash[r] === 'candles') {
+    /* search one hiding spot: each look burns a candle, and you get two looks per room */
+    search(el) {
+      const r = S.here, i = +el.dataset.i, spots = spotsOf(r), picks = S.picks[r] = S.picks[r] || [];
+      if (picks.length >= LOOKS || picks.includes(i)) return;
+      picks.push(i);
+      const where = K.SPOTS[r][i], what = spots[i];
+      if (what === 'clue') {
+        S.searched[r] = true;
+        const cl = clueFromRoom(r, S.roomCards[r]);
+        addClue(cl); S.line = `<b class="spot-name">${where}</b>${cl.text}`; N.haptic('medium');
+      } else if (what === 'candles') {
         S.candles += FOUND_CANDLES;
-        S.line += `<div class="found">🕯️ Wedged behind a loose stone, you also found a bundle of fresh candles. <b>+${FOUND_CANDLES} candles</b></div>`;
+        S.line = `<b class="spot-name">${where}</b>Wedged out of sight, you found a bundle of fresh candles.<div class="found">🕯️ <b>+${FOUND_CANDLES} candles</b></div>`;
         toast(`Found ${FOUND_CANDLES} spare candles.`); N.haptic('heavy');
-      } else if (S.stash[r] === 'page') {
+      } else if (what === 'page') {
         S.pages++;
-        S.line += '<div class="found">📖 Folded into a crack in the wood, you also found a torn page from the Count\'s diary, in his cramped hand. <b>Use it from your Notes to rule out one more suspect, weapon, or room.</b></div>';
+        S.line = `<b class="spot-name">${where}</b>Folded into a crack in the wood, you found a torn page from the Count's diary, in his cramped hand.<div class="found">📖 <b>A diary page. Use it from your Notes to rule out one more suspect, weapon, or room.</b></div>`;
         toast('Found a page from the Count\'s diary.'); N.haptic('heavy');
+      } else {
+        S.line = `<b class="spot-name">${where}</b>${rand(NOTHING)}`; N.haptic('light');
       }
-      delete S.stash[r];
       spend(); save(); render();
     },
     talk(el) {
@@ -572,7 +586,7 @@
         <ol class="howto">
           <li><b>Someone killed the Count.</b> The killer, the weapon and the room are different every game.</li>
           <li><b>Explore the manor.</b> Tap a room on the map to go there. Guests wander from room to room as the candles burn, so check who's where.</li>
-          <li><b>Search rooms</b> for physical evidence. Evidence never lies.</li>
+          <li><b>Search rooms</b> for physical evidence. Evidence never lies. Each room has three hiding spots: one hides the clue, one hides spare candles (or a page of the Count's diary), and one hides nothing. Pick one. For another candle, you get a second chance.</li>
           <li><b>Question suspects.</b> Innocents tell the truth. <em>The killer lies</em>, and sounds exactly like everyone else.</li>
           <li><b>Their heart.</b> Every suspect has a meter from 0 to 100, and everyone starts at 50: neutral. At 0, they kill you. At 100, they're yours.</li>
           <li><b>Flirt</b> to warm them up. It's free, but each suspect loves one style and hates another (their bio hints which). The style they hate cuts deep, and some fuses are shorter than others. The same style twice in a row does nothing until you mix it up or time passes.</li>
@@ -580,7 +594,7 @@
           <li><b>They ask questions too.</b> When you question someone, ask for a secret, or grow close, they may turn it around on you. Tap an answer to choose it, then tap it again to say it. The right one warms them; the wrong one hurts.</li>
           <li>At 70, they'll <b>confide</b> a second secret.</li>
           <li>Searching, questioning, and asking for secrets burn a <b>candle</b>. At dawn you must accuse.</li>
-          <li><b>Search everywhere.</b> Some rooms hide spare candles, and others hide torn pages from the Count's diary that rule out one more suspect, weapon, or room. One of the private places you can slip away to hides candles too.</li>
+          <li><b>Diary pages</b> rule out one more suspect, weapon, or room, for certain. Use them from your Notes. One of the private places you can slip away to hides candles too.</li>
           <li>If testimony ever clears <em>every</em> weapon or <em>every</em> room, someone lied, and the liar is your killer.</li>
           <li><b>Slip away.</b> At 100, you can steal away somewhere private. It costs ${K.TRYST_COST} candles. Afterwards they'll whisper something, but the killer whispers lies.</li>
           <li>Solve it with an innocent at 80 or more, and you leave together.</li>
@@ -667,10 +681,10 @@
           <div class="hall${S.here ? '' : ' you'}" style="background-image:linear-gradient(rgba(11,5,6,.45),rgba(11,5,6,.7)),url(art/rooms/hall.jpg)"><span>Grand Hall</span>${S.here ? '' : `<span class="tokens">${youToken()}</span>`}</div>
           ${K.ROOMS.map(r => {
             const here = K.SUSPECTS.filter(s => S.positions[s.id] === r.id);
-            return `<button class="map-room ${r.id}${S.searched[r.id] ? ' searched' : ''}${S.here === r.id ? ' you' : ''}" data-act="room" data-id="${r.id}" style="grid-area:${K.MANOR.grid[r.id]};background-image:linear-gradient(rgba(11,5,6,.82),rgba(11,5,6,.5) 45%,rgba(11,5,6,.8)),url(art/rooms/${r.id}.jpg)">
+            return `<button class="map-room ${r.id}${roomDone(r.id) ? ' searched' : ''}${S.here === r.id ? ' you' : ''}" data-act="room" data-id="${r.id}" style="grid-area:${K.MANOR.grid[r.id]};background-image:linear-gradient(rgba(11,5,6,.82),rgba(11,5,6,.5) 45%,rgba(11,5,6,.8)),url(art/rooms/${r.id}.jpg)">
               <span class="mr-name">${ico('room', r)}${r.name}</span>
               <span class="tokens">${S.here === r.id ? youToken() : ''}${here.map(s => `<span class="guest" style="--c:${s.color}"><span class="token"><i>${s.sigil}</i>${faceImg(s.id, S.genders[s.id])}</span><b>${who(s.id).short}</b></span>`).join('')}</span>
-              ${S.searched[r.id] ? '<small class="done" title="Searched">✓</small>' : ''}
+              ${roomDone(r.id) ? '<small class="done" title="Searched">✓</small>' : ''}
             </button>`;
           }).join('')}
         </div>
@@ -683,9 +697,17 @@
       h = hud() + `<section class="page room-view" ${roomBg(r.id)}>
         <h2>${ico('room', r, 'lg')}${r.name}</h2>
         <p class="desc">${r.desc}</p>
-        ${S.line ? `<div class="line evidence">🔎 ${S.line}</div>` : ''}
-        <button class="btn ${S.searched[r.id] ? 'ghost' : 'primary'}" data-act="search" ${S.searched[r.id] ? 'disabled' : ''}>
-          ${S.searched[r.id] ? 'Already searched' : 'Search the room · 1 🕯️'}</button>
+        ${S.line ? `<div class="line evidence">${S.line}</div>` : ''}
+        ${(() => {
+          const spots = spotsOf(r.id), picks = S.picks[r.id] || [], left = LOOKS - picks.length;
+          const label = { clue: '🔎 Clue', candles: '🕯️ Candles', page: '📖 Diary page', nothing: 'Nothing' };
+          return `<div class="search-spots">
+            <h3>${left === LOOKS ? 'Search one spot' : left ? 'A second chance' : 'Searched'}</h3>
+            <p class="muted small">${left === LOOKS ? 'One hides a clue, one hides something useful, and one hides nothing. Each look burns a candle.'
+              : left ? 'You have time for one more look. It burns another candle.' : 'You\'ve searched all you have time for here.'}</p>
+            ${K.SPOTS[r.id].map((name, i) => { const done = picks.includes(i);
+              return `<button class="btn spot${done ? ' done ' + spots[i] : ''}" data-act="search" data-i="${i}" ${done || !left ? 'disabled' : ''}>${name}<small>${done ? label[spots[i]] : left ? '1 🕯️' : '·'}</small></button>`; }).join('')}
+          </div>`; })()}
         <h3>${here.length ? 'Here with you' : 'Nobody is here'}</h3>
         <div class="here">
           ${here.map(s => `<button class="here-card" data-act="talk" data-id="${s.id}" style="--c:${s.color}">

@@ -562,3 +562,15 @@ body.hud-on .mute { display: none; }
 .diary-row .btn { padding: 10px 4px; font-size: 16px; }
 .diary-row .btn small { font-size: 13px; }
 .diary-row .btn.armed { border-color: var(--gold); background: #2a1a0c; box-shadow: 0 0 0 1px var(--gold), 0 0 16px #d9b26a44; }
+
+/* searching: three hiding spots per room */
+.search-spots { display: grid; gap: 8px; }
+.search-spots h3 { margin: 6px 0 0; }
+.search-spots p { margin: 0 0 2px; }
+.btn.spot { display: flex; justify-content: space-between; align-items: center; text-align: left; gap: 10px; background-color: #170a0cdd; }
+.btn.spot small { margin: 0; flex: none; color: var(--gold); }
+.btn.spot.done { opacity: 1; }
+.btn.spot.done.clue { border-color: var(--ok); } .btn.spot.done.clue small { color: var(--ok); }
+.btn.spot.done.candles, .btn.spot.done.page { border-color: var(--gold); }
+.btn.spot.done.nothing { opacity: .7; } .btn.spot.done.nothing small { color: var(--muted); }
+.spot-name { display: block; color: var(--gold); font-weight: 400; font-size: 15px; letter-spacing: .1em; text-transform: uppercase; margin-bottom: 6px; }

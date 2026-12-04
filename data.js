@@ -739,6 +739,17 @@ KMK.ROOMS = [
   { id: 'tower',    name: 'Bell Tower',  icon: '🔔', desc: 'The bell that rang midnight, a long drop, a cold wind that whispered names.' },
 ];
 
+/* Three places to search in each room. Each game, one hides the room's clue, one hides candles
+   (or a page of the Count's diary), and one hides nothing. */
+KMK.SPOTS = {
+  ballroom: ['Under the orchestra stage', 'Behind the velvet curtains', 'Among the abandoned masks'],
+  crypt:    ['Inside the open sarcophagus', 'Behind the bone niches', 'Under the altar slab'],
+  garden:   ['In the dry fountain', 'Beneath the rose arbor', 'Inside the potting shed'],
+  library:  ['Behind the fireplace screen', 'Inside a hollowed-out book', 'Under the reading desk'],
+  chapel:   ['Beneath the pews', 'Behind the confessional', 'Inside the stone font'],
+  tower:    ['Up among the bell ropes', 'Under a loose floorboard', 'In the cluttered window ledge'],
+};
+
 /* The player's look: nine head-and-shoulders portraits (art/player/<id>.jpg), three per gender.
    Any player can pick any look; the ones matching their pronouns are shown first. */
 KMK.LOOKS = [
