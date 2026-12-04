@@ -589,3 +589,14 @@ body.hud-on .mute { display: none; }
 .candles b { display: inline-block; }
 .found b + * , .found b { margin-bottom: 2px; }
 @media (prefers-reduced-motion: reduce) { .candles.up b { animation: none; } }
+
+/* menu screens: a bar along the top with a back arrow (left) and the music button (right) */
+.menu-bar { position: sticky; top: 0; z-index: 7; margin: calc(-18px - var(--safe-top)) -18px 4px; padding: calc(8px + var(--safe-top)) 10px 8px;
+  min-height: calc(60px + var(--safe-top)); display: flex; align-items: center; background: #0b0506ee; backdrop-filter: blur(10px);
+  border-bottom: 1px solid #ffffff12; }
+.back-arrow { display: flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 14px 0 8px; border-radius: 22px;
+  background: #0b0506b3; border: 1px solid #d9b26a66; color: var(--gold); font-size: 15px; letter-spacing: .1em; text-transform: uppercase; }
+.back-arrow span { font-size: 28px; line-height: 1; margin-top: -3px; }
+.back-arrow:active { transform: scale(.96); }
+/* the Back button at the bottom: gold, so it reads as a way out */
+.btn.back { background: #1c1209; border-color: var(--gold); color: var(--gold); font-family: var(--display); letter-spacing: .08em; }

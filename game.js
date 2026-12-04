@@ -562,7 +562,7 @@
             return p ? `<button class="book-page" data-act="readPage" data-key="${key}" style="--c:${s.color}">${faceImg(s.id, g)}<b>${name}</b></button>`
               : `<div class="book-page locked" style="--c:${s.color}" aria-label="Locked page">${faceImg(s.id, g)}<b>???</b></div>`;
           }).join('')).join('')}</div>`).join('')}
-        <button class="btn ghost" data-act="title">Back</button>
+        <button class="btn back" data-act="title">Back</button>
       </section>`;
     } else if (menuScreen === 'page') {
       const p = loadBook()[bookKey], s = p && sus(p.id);
@@ -617,7 +617,7 @@
         <div class="choice-row">${Object.entries(INTO).map(([g, l]) =>
           `<button class="choice ${player.into.includes(g) ? 'on' : ''}" data-act="myInto" data-g="${g}">${player.into.includes(g) ? '♥ ' : ''}${l}</button>`).join('')}</div>
         <button class="btn primary" data-act="matchType">Meet the suspects</button>
-        <button class="btn ghost" data-act="title">Back</button>
+        <button class="btn back" data-act="title">Back</button>
       </section>`;
     } else if (menuScreen === 'cast') {
       h = `<section class="page cast">
@@ -648,6 +648,9 @@
         <div class="sticky-bar"><button class="btn primary" data-act="begin">Enter the masquerade</button></div>
       </section>`;
     }
+    // every screen but the title gets a bar along the top: a back arrow on the left, the music button on the right
+    const back = { book: ['title', 'Back'], page: ['book', 'Black Book'], howto: ['title', 'Back'], you: ['title', 'Back'], cast: ['newCase', 'Back'] }[menuScreen];
+    if (back) h = h.replace(/^\s*<section class="page[^"]*"[^>]*>/, m => m + `<div class="menu-bar"><button class="back-arrow" data-act="${back[0]}" aria-label="Back"><span aria-hidden="true">‹</span> ${back[1]}</button></div>`);
     paint(h, 'menu:' + menuScreen + ':' + (bookKey || ''));
   }
 
