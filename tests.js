@@ -7,26 +7,26 @@ window.KMK = window.KMK || {};
 KMK.TESTS = {
   angel: [
     {
-      ask: '{Short} folded {their} wings close. "My turn. Why did you come tonight? Tell me the true reason. I\'ll know if it isn\'t."',
+      ask: '{Short} folded {their} wings close. "My turn. Why did you come tonight? And be honest. I\'ll know if you\'re lying."',
       answers: [
-        { say: '"Honestly? I was lonely."', fx: 'love', react: '{Short}\'s face softened like wax near a flame. "Thank you. Nobody admits that here. They all pretend they came for the wine."' },
-        { say: '"The invitation said black tie and free champagne."', fx: 'ok', react: 'A faint, patient smile. "That\'s a true reason. It isn\'t the one I asked for, but I\'ll allow it."' },
-        { say: '"Does it matter? Just tell me what you saw."', fx: 'hurt', react: 'The candles nearest {short} leaned away. "Demands," {they} said softly. "Heaven spoke to me like that, once."' },
+        { say: '"If I\'m being honest, I was lonely."', fx: 'love', react: '{Short}\'s expression softened into a wry smile. "Thank you. Nobody admits that here. They all pretend they came for the wine."' },
+        { say: '"The invitation said black tie and free champagne."', fx: 'ok', react: '{Short} smirked at you knowingly. "That is a true statement. It isn\'t the one I asked for, but I\'ll allow it."' },
+        { say: '"Does it matter? Just tell me what you saw."', fx: 'hurt', react: 'The candles nearest {short} flickered as though agitated. "Demands," {they} said softly. "Heaven spoke to me like that, once."' },
       ],
     },
     {
-      ask: '"They say I fell for asking one question too many," {short} murmured. "Do you think a question can be a sin?"',
+      ask: '"You already know I fell from grace," {short} murmured. "Do you think I deserved it?"',
       answers: [
-        { say: '"No. Only the answers people are afraid of."', fx: 'love', react: '{Short} breathed out, slow, as if setting down something heavy. "Six hundred years, and you\'re the first to say it."' },
-        { say: '"I think it depends on who you ask."', fx: 'ok', react: '"Diplomatic." {Short} tilted {their} head. "Heaven was diplomatic too. Right up until it wasn\'t."' },
-        { say: '"Maybe you should have kept your mouth shut."', fx: 'hurt', react: 'A sound like a struck bell, very far away. {Short}\'s eyes went white for half a heartbeat. "Maybe," {they} said. "Maybe you should."' },
+        { say: '"No. I think Heaven can be wrong. I\'d like to hear your side of it."', fx: 'love', react: '{Short} breathed out slowly, tension easing, wings relaxing. "I\'d almost forgotten I had a side."' },
+        { say: '"I couldn\'t say. I wasn\'t there."', fx: 'ok', react: '"Fair enough." {Short} tilted {their} head. "Though I\'ve heard very sure opinions from people who weren\'t."' },
+        { say: '"Heaven must have had a good reason."', fx: 'hurt', react: '{Short}\'s eyes went white for half a heartbeat, and thunder growled in the distance. "Heaven would agree with you," {they} murmured darkly.' },
       ],
     },
     {
       ask: '{Short} touched the edge of your mask, not quite lifting it. "What are you hiding under there?"',
       answers: [
-        { say: 'You take {their} hand and lift the mask yourself.', fx: 'love', react: '{Short} looked at you for a long, quiet moment. "There you are," {they} whispered. "I wondered."' },
-        { say: '"Same as everyone. A bad night and a good face."', fx: 'ok', react: '"Hm." {Short} let the mask fall back. "Not the worst answer I\'ve heard tonight."' },
+        { say: 'You gently take {their} hand and lift the mask yourself.', fx: 'love', react: '{Short} looked at you for a long, quiet moment. "There you are," {they} whispered. "I wondered."' },
+        { say: '"Same as everyone. A bad night and a good face."', fx: 'ok', react: '"Hm." {Short} let the mask fall back. "Surely you could have done better than that."' },
         { say: 'You catch {their} wrist, hard. "Hands off."', fx: 'hurt', react: '{Short} went utterly still in your grip. Feathers lifted on {their} back, one by one. "Let go of me," {they} said, very gently. "Now."' },
       ],
     },
@@ -42,9 +42,9 @@ KMK.TESTS = {
       ],
     },
     {
-      ask: '"The club\'s my family," {short} said. "Blood didn\'t want me. What about yours, they want you?"',
+      ask: '"The club\'s my family," {short} said. "Best one I ever had. What about yours, they want you?"',
       answers: [
-        { say: '"I made my own, too. Took longer than it should have."', fx: 'love', react: '{Short} knocked {their} knuckles against yours. "Took me nineteen years and a busted bike. Welcome to the club, kid."' },
+        { say: '"I made my own, too. Took longer than it should have."', fx: 'love', react: '{Short} knocked {their} knuckles against yours. "Took me a while to find mine, too. Welcome to the club, kid."' },
         { say: '"They\'re fine. We do holidays."', fx: 'ok', react: '"Holidays." {Short} shook {their} head, almost fond. "Must be nice."' },
         { say: '"Oh, you poor thing. That must have been so hard for you."', fx: 'hurt', react: 'Something closed behind {short}\'s eyes like a garage door. "Save the violins," {they} said. "I didn\'t ask for a hug."' },
       ],

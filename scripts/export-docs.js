@@ -20,6 +20,7 @@ const NAMES = {
   arc: 'Opening up', warn: 'Warning', kill: 'The kill', death: 'Death chapter', title: 'Title', scene: 'Scene', after: 'Afterwards',
   invite: 'Invitation', afterKiller: 'Afterwards, if they are the killer', elsewhere: 'If you take them anywhere but their favourite place',
   chapter: 'Black Book chapter', open: 'Opening', turn: 'The turn', close: 'Closing', ask: 'They ask', say: 'You say', react: 'They react',
+  confide: 'Sharing a secret', romance: 'Romance at dawn', reveal: 'Their confession, if they are the killer', doom: 'If you accuse the wrong person and they are the killer',
   name: 'Name', variants: 'Names', answers: '', short: 'Short name', role: 'Role', keepsake: 'Keepsake', desc: 'Description', label: 'Label',
 };
 function label(keyPath) {
@@ -56,7 +57,7 @@ const intro = who => `<p><b>How to edit.</b> Change any story text you like. Ple
 <p><b>Every passage comes in versions.</b> "As a man / as a woman / as non-binary" is how the suspect is played. "You she/her" (and so on) is the player's pronouns. Italics are kept.</p>`;
 const doc = (title, inner) => `<!doctype html><html><head><meta charset="utf-8"><title>${esc(title)}</title></head><body style="font-family:Georgia,serif">${inner}</body></html>`;
 
-const written = [];
+const written = [], extra = [];
 for (const s of K.SUSPECTS) {
   const id = s.id, names = ['m', 'f', 'nb'].map(g => s.variants[g].name).join(' / ');
   const pick = (obj, keys) => keys.filter(k => obj[k] !== undefined).flatMap(k => walk(obj[k], `SUSPECTS.${id}.${k}`, []));
@@ -66,14 +67,20 @@ for (const s of K.SUSPECTS) {
     + section('Flirting', `The first lines, then deeper ones as they warm to you. They love ${s.likes} and hate ${s.hates}.`, [...pick(s, ['flirt']), ...walk(K.FLIRT_MORE[id], `FLIRT_MORE.${id}`, [])])
     + section('Opening up', 'Story beats as their heart warms: at 60, 80, and 100.', pick(s, ['arc']))
     + section('When you question them', '', pick(s, ['question']))
+    + section('Their secret', 'What they confide when they trust you (70+).', pick(s, ['confide']))
     + section('Their questions for you', 'They turn the tables. Each answer is marked right (+), wrong (−), or neutral in the game.', walk(K.TESTS[id], `TESTS.${id}`, []).map((p, i, a) => p))
     + section('Danger and death', 'Warnings when you push too far, then the scene when they kill you.', walk(K.DANGER[id], `DANGER.${id}`, []))
     + section('Slipping away together', `Their favourite place is ${esc(space)}.`, walk(K.TRYST[id], `TRYST.${id}`, []))
-    + section('Happy ending', 'When you solve the case and they love you (80+).', walk(K.ENDING[id], `ENDING.${id}`, []));
+    + section('Happy ending', 'When you solve the case and they love you (80+).', walk(K.ENDING[id], `ENDING.${id}`, []))
+    + section('Romance at dawn', 'The last scene with the one you love, after the case is solved.', pick(s, ['romance']))
+    + section('If they are the killer', 'Their confession when you catch them, and the scene when you accuse the wrong person and they kill you.', pick(s, ['reveal', 'doom']));
+  extra.push(`<h1>${esc(names)}</h1><p><b>${esc(s.role)}</b></p>` + section('Their secret', 'What they confide when they trust you (70+).', pick(s, ['confide'])) + section('Romance at dawn', 'The last scene with the one you love, after the case is solved.', pick(s, ['romance'])) + section('If they are the killer', 'Their confession when you catch them, and the scene when you accuse the wrong person and they kill you.', pick(s, ['reveal', 'doom'])));
   const title = `Kiss Me, Killer: ${s.role} (${names})`;
   fs.writeFileSync(path.join(out, `${id}.html`), doc(title, inner)); written.push([id, title]);
 }
-// right/wrong markers for test answers
+// the scenes the first docs (2026-12-04) left out, all suspects in one doc
+fs.writeFileSync(path.join(out, 'extra.html'), doc('Kiss Me, Killer: secrets, romance, and confessions', `<h1>Kiss Me, Killer: secrets, romance, and confessions</h1>${intro('each suspect')}` + extra.join('')));
+written.push(['extra', 'Kiss Me, Killer: secrets, romance, and confessions']);
 const shared = `<h1>Kiss Me, Killer: shared story</h1>${intro('a suspect')}`
   + section('The victim', '', walk(K.VICTIM, 'VICTIM', []))
   + section('Prologue', 'The opening pages, in order.', walk(K.PROLOGUE, 'PROLOGUE', []))

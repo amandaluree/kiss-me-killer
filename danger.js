@@ -12,19 +12,19 @@ KMK.DANGER = {
     warn: {
       1: {
         f: 'Seraphine\'s wings snapped open, blotting out the candles. "Do that again," she said softly, "and learn what heaven taught me about wrath."',
-        m: 'Azrael flinched back, and something old and terrible flickered behind his eyes. "Please don\'t. I don\'t trust what I become when I\'m grabbed."',
-        nb: 'Ash went utterly quiet. The air around them hummed like a struck bell. "That was a question," they murmured. "You don\'t want my answer."',
+        m: 'Azrael flinched back as something old and terrible flickered behind his eyes. "Don\'t. You won\'t like what I become when I\'m grabbed."',
+        nb: 'Ash went utterly still, but the air around them hummed and shimmered ominously. "You don\'t want my answer to that question," they murmured.',
       },
       2: {
-        f: 'Every candle around Seraphine guttered and died. Her eyes were pure white light. "There will not be another time, mortal."',
-        m: 'Azrael\'s wings flared, black feathers raining down. His voice came from everywhere at once. "Stop. I am begging you to stop."',
-        nb: 'Every candle in the room bent toward Ash. Their voice was very soft. "Ask me one more time. I dare you to."',
+        f: 'Every candle around Seraphine guttered and died. Her eyes were pure white light. "I will not warn you again, mortal."',
+        m: 'Azrael\'s wings flared, black feathers raining down. His voice came from everywhere at once. "Stop. Please, don\'t make me do this."',
+        nb: 'Every candle in the room bent toward Ash. Their voice was dangerously soft. "Ask me one more time. I dare you."',
       },
     },
     kill: {
-      f: 'Seraphine did not shout. She simply unfolded her wings, and the light behind her eyes became the only light in the world. "I warned you," she said, almost gently. "Heaven never warned anyone at all." Then there was only white.',
-      m: 'Azrael caught your wrist this time, and his grip was not a man\'s. "I begged you," he whispered, weeping, as the black wings closed around you both. "Why does everyone make me do this?" The last thing you felt was feathers.',
-      nb: 'Ash tilted their head, curious, as if you were a question they had finally solved. "Oh," they said softly. "I see." The light that poured out of them was the last thing you ever saw, and it was beautiful.',
+      f: 'Seraphine\'s wings unfolded as the light behind her eyes flared, consuming your entire world. "All you had to do was stop," she hissed. "Heaven gave mortals poor warnings for the wrath of angels." She stalked forward, closing the distance between you. For a moment, Seraphine was before you in all her terrible glory, then there was only white.',
+      m: 'Azrael caught your wrist this time in a grip that crackled and burned. "I begged you," he growled. His black wings closed around you both, making it feel as though the room you were standing in had completely disappeared. In the dark, his grip trembled. "Why does everyone make me do this?" Light broke through the seams of his folded wings, and the last thing you felt was feathers.',
+      nb: 'Ash tilted their head, but the charming curiosity had fled from their expression entirely. In its place was a cold, sinister certainty. "Oh," they said softly. "I see." Their wings opened without a sound. You lifted a hand to shield your eyes as brightness overtook the dark space. The light shone through your fingers, and the delicious, shining power that poured over you was the last thing you ever felt.',
     },
   },
   rebel: {

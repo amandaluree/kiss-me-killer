@@ -3,25 +3,25 @@ KMK.FLIRT_MORE = KMK.FLIRT_MORE || {};
 KMK.FLIRT_MORE.angel = {
   sweet: {
     1: {
-      f: 'You saved Seraphine a chair and said nothing about it. She sat. "You remembered," she said, almost accusing. "I told you I might sit, once, and you built me a place to do it." Her wing settled against your arm. "Careful. I could grow used to this."',
-      m: 'You brought Azrael a sprig of rosemary from the garden and tucked it behind his ear. He touched it like it might bruise. "Agnes used to do this," he said. "I thought the memory would hurt." A slow, wondering breath. "It doesn\'t. You make the old things lighter."',
-      nb: 'You asked Ash a question back, for once: what they would choose tonight, if they could choose anything. Ash blinked, then laughed, soft and astonished. "No one asks me anything. They only answer." They tilted their head toward you. "This. I\'d choose this. Ask me another."',
+      f: 'You saved Seraphine a chair and said nothing about it. She sat, letting her wing settle against your arm. "How very attentive," she purred. "Careful. I could grow used to this." She glanced sideways at you, smiling coyly.',
+      m: 'You brought Azrael a sprig of rosemary from the garden and tucked it behind his ear. He touched it like it might bruise. "Agnes used to do this," he said, letting out a slow breath. "I thought the memory would hurt, but it doesn\'t." Azrael peered down at the rosemary thoughtfully for a moment before fixing his gaze on you. "You make the old things lighter."',
+      nb: 'You asked Ash what they would choose tonight, if they could choose anything. Ash blinked, astonished, then laughed softly. "No one asks me anything. They only answer." They tilted their head toward you. "This. I\'d choose this. Ask me another."',
     },
     2: {
-      f: 'You rested your forehead against Seraphine\'s shoulder, just for a moment, tired. She didn\'t stiffen. She lifted a wing and closed it over you both. "Six hundred years I held myself up," she said quietly. "Now I find I would rather hold you." Her voice caught. "Don\'t tell the Throne."',
-      m: 'You told Azrael he was forgiven: not by heaven, by you, and that it counted. The breath left him all at once. His wings folded around you, trembling. "I waited six hundred years for someone to say that," he whispered into your hair. "I never dreamed it would be you."',
-      nb: 'You caught one of Ash\'s falling feathers and tucked it in your pocket, over your heart. Ash watched, very still. "You kept the first one too," they said. "I noticed. I notice everything you do." Their fingers found yours. "I\'ve stopped asking questions about you. I just know."',
+      f: 'You rested your forehead against Seraphine\'s shoulder, just for a moment, tired. She lifted a wing and folded it around you both. "For six hundred years, I\'ve preferred my own company," she said. "Suddenly, I find I\'m rather fond of yours." When you began to lift your head, her wing drew closer. "Stay."',
+      m: 'You asked Azrael if he would have forgiven someone else for the same mistake. "Long ago," he answered easily. When he realized how quickly and honestly he\'d answered, he turned his face away. After a moment, he drew one wing around your shoulders. "Would you stay a little while?" he asked. "You make it dangerously easy to forget I meant to keep my distance."',
+      nb: 'You caught one of Ash\'s falling feathers and tucked it in your pocket, over your heart. Ash went very still, watching every movement intently. "You kept the first one too," they said. "I notice everything you do." Their fingers found yours. "I thought I\'d learned to leave well enough alone." Ash smiled faintly. "And here I am, wondering how to ask for another evening with you."',
     },
   },
   bold: {
     1: {
-      f: 'You pulled Seraphine close by the waist without asking. She removed your hand, finger by finger, as if setting down something soiled. "How disappointing," she said coolly. "I had begun to think you were different." She turned her shoulder to you, and the warmth went out of the room.',
-      m: 'You tugged Azrael toward you by his collar. He didn\'t resist; he simply went pale and still, wings pressed tight to his back. "Oh," he said, very quietly. "I thought we were past that." He stepped out of your grasp and straightened his collar, not looking at you.',
-      nb: 'You swept Ash up off the windowsill before they could answer. They went limp and silent in your arms, like a bird gone stiff in the hand. "Put me down, please," they whispered. When you did, they folded their wings around themselves. "You used to ask."',
+      f: 'You pulled Seraphine close by the waist without asking. She removed your hand, finger by finger as all the warmth left the space. "How disappointing," she said coolly. "I had begun to think you were different." She turned her shoulder to you.',
+      m: 'You tugged Azrael toward you by his collar. His face drained of color and his body tensed, wings pressed tight to his back. "Oh," he said, very quietly. "I thought we were past that." He stepped out of your grasp and straightened his collar, refusing to look at you.',
+      nb: 'You swept Ash up off the windowsill before they could answer. They went limp and silent in your arms. "Put me down," they demanded quietly. When you did, they folded their wings around themselves. "I thought you understood what I needed… but perhaps you are just like everyone else."',
     },
     2: {
-      f: 'You pinned Seraphine\'s wrist to the balustrade, playful. She didn\'t pull away; she simply looked at you, and the look was worse than lightning. "You," she said. "Of everyone. You knew." She freed herself, voice like ice. "I let you see me unarmored. I see now that was foolish."',
-      m: 'You grabbed Azrael\'s hand hard and hauled him against you. He flinched, and for one terrible second he looked at you the way he must have looked at heaven when it closed. "I told you," he said, hollow. "I told you what that does to me. You did it anyway."',
+      f: 'You pinned Seraphine\'s wrist to the balustrade playfully. The look she gave you was worse than a bolt of lightning to the chest. "I let you see me unarmored," she said icily as she freed herself. "I see now that was foolish."',
+      m: 'You grabbed Azrael\'s hand roughly, hauling him against you. He flinched, and for one terrible second he looked at you the way he must have looked at heaven when it closed. "Why?" he asked, voice hollow. "After everything we\'ve shared tonight, why would you treat me this way?"',
       nb: 'You took Ash\'s face in your hands and kissed them before they could speak. They didn\'t kiss back. When you pulled away their eyes were wet and far away. "I would have said yes," Ash said quietly. "That\'s the worst part. You didn\'t ask, and I would have said yes."',
     },
   },
