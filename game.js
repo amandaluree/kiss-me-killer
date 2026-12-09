@@ -65,6 +65,7 @@
     { kind: 'tryst', label: 'Stolen nights', hint: 'Win their heart all the way to 100, then take them to the place they love most.' },
     { kind: 'love', label: 'Happy endings', hint: 'Solve the case with an innocent at 80 or more.' },
     { kind: 'death', label: 'Last dances', hint: 'Push them all the way down to 0.' },
+    { kind: 'runaway', label: 'Runaway hearts', hint: 'Fall for the killer (80 or more), catch them, and run away together anyway.' },
   ];
   function loadBook() { try { return JSON.parse(localStorage.getItem(BOOK)) || {}; } catch (e) { return {}; } }
   /* true if this is a new page (or a better version of one: a full chapter beats a stolen hour) */
@@ -496,10 +497,12 @@
     const sol = S.solution;
     const right = ['suspect', 'weapon', 'room'].filter(k => p[k] === sol[k]).length;
     const innocents = K.SUSPECTS.map(s => s.id).filter(id => id !== sol.suspect);
-    const love = innocents.reduce((a, b) => S.meter[b] > S.meter[a] ? b : a, innocents[0]);
+    // everyone innocent who loves you (80+), warmest first; with two or more, the player chooses at dawn
+    const loves = innocents.filter(id => S.meter[id] >= M.love).sort((a, b) => S.meter[b] - S.meter[a]);
     return {
       win: right === 3, right, accused: p,
-      love: S.meter[love] >= M.love ? love : null,
+      love: loves.length === 1 ? loves[0] : null,
+      choose: right === 3 && loves.length > 1 ? loves : null,
       lovedKiller: S.meter[sol.suspect] >= M.love,
     };
   }
@@ -594,9 +597,9 @@
           <li><b>Diary pages</b> rule out one more suspect, weapon, or room, for certain. Use them from your Notes. One of the private places you can slip away to hides candles too.</li>
           <li>If testimony ever clears <em>every</em> weapon or <em>every</em> room, someone lied, and the liar is your killer.</li>
           <li><b>Slip away.</b> At 100, you can steal away somewhere private. It costs ${K.TRYST_COST} candles. Afterwards they'll whisper something, but the killer whispers lies.</li>
-          <li>Solve it with an innocent at 80 or more, and you leave together.</li>
+          <li>Solve it with an innocent at 80 or more, and you leave together. If more than one loves you, you choose who. Fall for the killer, and at dawn you choose: turn them in, or run away together.</li>
           <li><b>Look back.</b> Each conversation is a stack of cards. Swipe or use Earlier and Later to reread what was said. What's said can't be unsaid.</li>
-          <li><b>The Black Book.</b> Every stolen night, happy ending and death you live through is written down. Read them again from the title screen. There are 54 pages to find.</li>
+          <li><b>The Black Book.</b> Every stolen night, happy ending, runaway and death you live through is written down. Read them again from the title screen. There are ${BOOK_KINDS.length * K.SUSPECTS.length * 3} pages to find.</li>
         </ol>
         <button class="btn primary" data-act="title">Back</button>
       </section>`;
@@ -854,7 +857,27 @@
           + `<div class="line">${real ? `It was ${who(k).short} all along: ${solTxt} You found the killer. It just found you first.` : `${who(by).short} wasn't even the killer. It was ${solTxt} They slipped out at dawn.`}</div>`;
       } else if (e.win) {
         body = `<div class="line">${T(ks.reveal, k)}</div>`;
-        if (e.love) {
+        if (e.lovedKiller && !e.fate) {
+          // you fell for the killer: turn them in, or run
+          title = 'At dawn, a choice';
+          body += `<div class="pair big">${playerFace('lg')}${portrait(k, 'lg')}</div>
+            <div class="line">You loved ${who(k).short}. You caught ${who(k).them} anyway. The irons were waiting in the hall, and the garden door stood open on the grey morning.</div>
+            <div class="choice-row dawn-choice">
+              <button class="choice" data-act="fate" data-fate="turn">⚖️ Turn ${who(k).them} in</button>
+              <button class="choice" data-act="fate" data-fate="run">🌅 Run away with ${who(k).them}</button>
+            </div>`;
+        } else if (e.fate === 'run') {
+          const R = K.RUNAWAY && K.RUNAWAY[k], g = S.genders[k];
+          title = R ? R.title[g] : 'Gone before dawn';
+          const paras = R ? R.scene[g].split(/\n\n+/) : [`You took ${who(k).short}'s hand and ran.`];
+          body += `<div class="pair big">${playerFace('lg')}${portrait(k, 'lg')}</div>
+            <div class="death-chapter love-chapter">${paras.map(p => `<p>${p}</p>`).join('')}</div>`;
+          fresh = unlockPage(`runaway:${k}:${g}`, { kind: 'runaway', id: k, g, title, paras, after: '' });
+        } else if (e.choose && !e.love) {
+          title = 'Who do you leave with at dawn?';
+          body += `<div class="line">The doors opened on a pale gold morning. More than one heart in this house had fallen for you tonight, and each of them was waiting to see which way you'd walk.</div>
+            <div class="choice-row dawn-choice">${e.choose.map(id => `<button class="choice love-pick" data-act="chooseLove" data-id="${id}">${portrait(id, 'sm')}<span><b>${who(id).name}</b><small>${sus(id).role}</small></span></button>`).join('')}</div>`;
+        } else if (e.love) {
           const L = e.love, ch = K.ENDING && K.ENDING[L], romance = T(sus(L).romance, L);
           title = ch ? T(ch.title, L) : 'A love that survived the night';
           body += `<div class="pair big">${playerFace('lg')}${portrait(L, 'lg')}</div><div class="line romance">${romance}</div>`;
@@ -877,14 +900,14 @@
         body = `<p class="muted">You got ${e.right} of 3 right. It was ${solTxt}</p>${portrait(k, 'lg')}<div class="line doom">${T(ks.doom, k)}</div>`;
       }
       h = `<section class="page ending ${e.win ? 'win' : 'lose'}">
-        <p class="kicker">${e.dead ? 'Killed' : e.win ? 'Solved' : 'Unsolved'}</p>
+        <p class="kicker">${e.dead ? 'Killed' : e.fate === 'run' ? 'Fled' : e.win ? 'Solved' : 'Unsolved'}</p>
         <h2>${title}</h2>
         ${body}
         <p class="muted small">${e.win && !e.dead ? 'The truth: ' + solTxt : ''}</p>
         ${fresh ? newPageNote() : ''}
-        <button class="btn primary" data-act="again">New mystery, same suspects</button>
+        ${e.win && ((e.lovedKiller && !e.fate) || (e.fate !== 'run' && e.choose && !e.love)) ? '' : `<button class="btn primary" data-act="again">New mystery, same suspects</button>
         <button class="btn ghost" data-act="newCase">Recast the suspects</button>
-        <button class="btn ghost" data-act="book">📖 The Black Book</button>
+        <button class="btn ghost" data-act="book">📖 The Black Book</button>`}
       </section>`;
       localStorage.removeItem(SAVE);
     }
@@ -898,7 +921,7 @@
     const y = key === lastView ? $screen.scrollTop : 0;
     lastView = key;
     // the score follows the story: a death gets its own music, and so do stolen nights and happy endings
-    const kind = S ? (S.screen === 'ending' ? (S.ending.dead ? 'death' : S.ending.love ? 'love' : 'main') : ['tryst', 'trystScene'].includes(S.screen) ? 'love' : 'main')
+    const kind = S ? (S.screen === 'ending' ? (S.ending.dead ? 'death' : S.ending.love || S.ending.fate === 'run' ? 'love' : 'main') : ['tryst', 'trystScene'].includes(S.screen) ? 'love' : 'main')
       : menuScreen === 'page' && loadBook()[bookKey] ? ({ death: 'death', tryst: 'love', love: 'love' })[loadBook()[bookKey].kind] : 'main';
     Music.mood(kind);
     $screen.innerHTML = iconize(h); $screen.scrollTop = y; a11y(); if (typeof drawMute === 'function') drawMute();
@@ -986,6 +1009,16 @@
     saveGenders(); menuScreen = 'cast'; renderMenu();
   };
   A.howto = () => { S = null; menuScreen = 'howto'; renderMenu(); };
+  // dawn, with more than one love: the one you pick gets the happy ending
+  A.chooseLove = el => {
+    if (!S || !S.ending || !S.ending.choose || !S.ending.choose.includes(el.dataset.id)) return;
+    S.ending.love = el.dataset.id; N.haptic('medium'); render();
+  };
+  // dawn, in love with the killer: turn them in, or run away together
+  A.fate = el => {
+    if (!S || !S.ending || !S.ending.lovedKiller || S.ending.fate || !['turn', 'run'].includes(el.dataset.fate)) return;
+    S.ending.fate = el.dataset.fate; N.haptic(el.dataset.fate === 'run' ? 'medium' : 'heavy'); render();
+  };
   A.book = () => { S = null; menuScreen = 'book'; renderMenu(); };
   A.readPage = el => { bookKey = el.dataset.key; menuScreen = 'page'; renderMenu(); };
   A.gender = el => { genders[el.dataset.id] = el.dataset.g; saveGenders(); N.haptic('light'); renderMenu(); };

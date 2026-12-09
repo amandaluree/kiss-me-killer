@@ -600,3 +600,9 @@ body.hud-on .mute { display: none; }
 .back-arrow:active { transform: scale(.96); }
 /* the Back button at the bottom: gold, so it reads as a way out */
 .btn.back { background: #1c1209; border-color: var(--gold); color: var(--gold); font-family: var(--display); letter-spacing: .08em; }
+/* dawn choice: more than one love, pick who you leave with */
+.dawn-choice { margin: 14px 0 6px; }
+.love-pick { display: flex; align-items: center; gap: 14px; width: 100%; color: var(--ink); font: inherit; cursor: pointer; }
+.love-pick span { display: flex; flex-direction: column; gap: 2px; }
+.love-pick small { color: var(--muted, #b9a9ab); font-size: 14px; }
+.love-pick:active { border-color: var(--blood2); background: #3a0710; }

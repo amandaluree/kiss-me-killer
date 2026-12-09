@@ -57,7 +57,7 @@ const intro = who => `<p><b>How to edit.</b> Change any story text you like. Ple
 <p><b>Every passage comes in versions.</b> "As a man / as a woman / as non-binary" is how the suspect is played. "You she/her" (and so on) is the player's pronouns. Italics are kept.</p>`;
 const doc = (title, inner) => `<!doctype html><html><head><meta charset="utf-8"><title>${esc(title)}</title></head><body style="font-family:Georgia,serif">${inner}</body></html>`;
 
-const written = [], extra = [];
+const written = [], extra = [], runaway = [];
 for (const s of K.SUSPECTS) {
   const id = s.id, names = ['m', 'f', 'nb'].map(g => s.variants[g].name).join(' / ');
   const pick = (obj, keys) => keys.filter(k => obj[k] !== undefined).flatMap(k => walk(obj[k], `SUSPECTS.${id}.${k}`, []));
@@ -73,11 +73,16 @@ for (const s of K.SUSPECTS) {
     + section('Slipping away together', `Their favourite place is ${esc(space)}.`, walk(K.TRYST[id], `TRYST.${id}`, []))
     + section('Happy ending', 'When you solve the case and they love you (80+).', walk(K.ENDING[id], `ENDING.${id}`, []))
     + section('Romance at dawn', 'The last scene with the one you love, after the case is solved.', pick(s, ['romance']))
-    + section('If they are the killer', 'Their confession when you catch them, and the scene when you accuse the wrong person and they kill you.', pick(s, ['reveal', 'doom']));
+    + section('If they are the killer', 'Their confession when you catch them, and the scene when you accuse the wrong person and they kill you.', pick(s, ['reveal', 'doom']))
+    + section('Running away together', 'If you love them (80+) and catch them, you can run away together instead of turning them in.', walk(K.RUNAWAY[id], `RUNAWAY.${id}`, []));
+  runaway.push(`<h1>${esc(names)}</h1><p><b>${esc(s.role)}</b></p>` + walk(K.RUNAWAY[id], `RUNAWAY.${id}`, []).join(''));
   extra.push(`<h1>${esc(names)}</h1><p><b>${esc(s.role)}</b></p>` + section('Their secret', 'What they confide when they trust you (70+).', pick(s, ['confide'])) + section('Romance at dawn', 'The last scene with the one you love, after the case is solved.', pick(s, ['romance'])) + section('If they are the killer', 'Their confession when you catch them, and the scene when you accuse the wrong person and they kill you.', pick(s, ['reveal', 'doom'])));
   const title = `Kiss Me, Killer: ${s.role} (${names})`;
   fs.writeFileSync(path.join(out, `${id}.html`), doc(title, inner)); written.push([id, title]);
 }
+// the run-away-with-the-killer scenes (1.0.3), all suspects in one doc
+fs.writeFileSync(path.join(out, 'runaway.html'), doc('Kiss Me, Killer: running away with the killer', `<h1>Kiss Me, Killer: running away with the killer</h1><p><i>When you love the killer (80+) and catch them, you choose at dawn: turn them in, or run away together. One scene per version of each suspect, plus its Black Book chapter title.</i></p>${intro('each suspect')}` + runaway.join('')));
+written.push(['runaway', 'Kiss Me, Killer: running away with the killer']);
 // the scenes the first docs (2026-12-04) left out, all suspects in one doc
 fs.writeFileSync(path.join(out, 'extra.html'), doc('Kiss Me, Killer: secrets, romance, and confessions', `<h1>Kiss Me, Killer: secrets, romance, and confessions</h1>${intro('each suspect')}` + extra.join('')));
 written.push(['extra', 'Kiss Me, Killer: secrets, romance, and confessions']);
