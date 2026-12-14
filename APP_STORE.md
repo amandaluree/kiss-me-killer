@@ -38,11 +38,17 @@ After changing any game file, push to GitHub. The next Codemagic build picks it 
 | Privacy Policy URL | https://amandaluree.github.io/kiss-me-killer-site/privacy/ |
 | Marketing URL (optional) | https://amandaluree.github.io/kiss-me-killer-site/ |
 | Copyright | 2026 Corvid Hill Press |
-| Keywords (100 max) | `murder mystery,romance,detective,whodunit,dating,vampire,fae,werewolf,dark fantasy,deduction,LGBTQ` |
+| Keywords (100 max) | `otome,romance,dating,sim,vampire,fae,werewolf,angel,gothic,detective,whodunit,deduction,LGBTQ,story` (from 1.0.3; the subtitle already covers dark, murder and mystery) |
 
 **Promotional text** (170 max)
 
-> Six irresistible suspects. One of them is a murderer. Flirt, investigate and name the killer before dawn, before your favourite suspect loses patience with you.
+> New: fall for the killer, then choose at dawn. Turn them in, or run away together. Six irresistible suspects, one murderer, and a night you won't forget.
+
+During the launch sale (until 2026-12-28), end it with "Launch sale: $2.99." instead of the last clause:
+
+> New: fall for the killer, then choose at dawn. Turn them in, or run away together. Six irresistible suspects, one murderer. Launch sale: $2.99.
+
+Promotional text can be changed any time without review.
 
 **Description**
 
@@ -59,6 +65,9 @@ After changing any game file, push to GitHub. The next Codemagic build picks it 
 > SURVIVE
 > Push the wrong suspect too far and they'll kill you. The killer's temper is even shorter.
 >
+> LOVE AT DAWN
+> Fall for more than one suspect and you'll choose who to leave with at dawn. Fall for the killer, and you'll face a harder choice: turn them in, or run away together.
+>
 > FALL FOR WHO YOU LIKE
 > Every suspect can be a woman, a man or non-binary, with their name, pronouns and portrait changing to match. Choose your own pronouns and who catches your eye. Every suspect is romanceable, and the writing changes for every pairing.
 >
@@ -66,11 +75,24 @@ After changing any game file, push to GitHub. The next Codemagic build picks it 
 > The killer, the weapon and the room are different every game. Twenty candles burn until dawn. Spend them wisely.
 >
 > • Six suspects with deep, dark backstories
-> • Hand-drawn portraits for all eighteen character variants
+> • Illustrated portraits for all eighteen character variants
 > • Romance with real heat that fades to black, nothing explicit
+> • 72 chapters to collect in the Black Book: stolen nights, happy endings, runaways and deaths
 > • No ads, no accounts, no tracking
 >
 > Kiss Me, Killer contains non-graphic violence and suggestive romantic themes.
+
+**What's New in 1.0.3**
+
+> Fall for the killer? Now you choose.
+>
+> If you've fallen for the one who did it, dawn brings a choice: turn them in, or run away together. Every suspect has their own runaway scene, written for each version of them.
+>
+> More than one heart in your hand? When several suspects love you by dawn, you choose who to leave with.
+>
+> New in the Black Book: Runaway Hearts. There are now 72 chapters to collect.
+
+**Screenshots** (from 1.0.3): the captioned set in `screenshots/captioned/`, 6.9-inch required, 6.3-inch if asked. Header: `screenshots/otome page/header-3840x1646.png`.
 
 ## App Review Information
 
@@ -87,6 +109,6 @@ After changing any game file, push to GitHub. The next Codemagic build picks it 
 > • Music is off by default. Tap Play music (top right) to hear it.
 > • Each action except flirting burns a candle. At 0 candles the night ends and you must accuse.
 >
-> Content: non-graphic murder themes and suggestive romance that fades to black, with no nudity or explicit content. Rated 17+.
+> Content: non-graphic murder themes and suggestive romance that fades to black, with no nudity or explicit content. Rated 18+.
 
 Avoid putting "Clue" or "Cluedo" in the name, keywords or description: they're trademarks, and App Review rejects listings that use them.
