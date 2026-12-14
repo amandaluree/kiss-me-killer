@@ -1033,7 +1033,10 @@
     if (!['openFlirt', 'flirt'].includes(el.dataset.act)) flirtOpen = false;
     if (el.dataset.act !== 'answer') armed = null;
     if (el.dataset.act !== 'usePage') armedPage = null;
+    // a happy ending, and the player has finished reading it: a good moment to ask for a rating
+    const happy = S && S.screen === 'ending' && S.ending && S.ending.win && (S.ending.love || S.ending.fate === 'run');
     if (fn) fn(el);
+    if (happy && ['again', 'newCase', 'book'].includes(el.dataset.act) && N.askForRating) N.askForRating();
   });
 
   /* swipe left for the next page or a later card, right for the one before */

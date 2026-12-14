@@ -6,11 +6,22 @@
   const Cap = window.Capacitor;
   const isNative = !!(Cap && Cap.isNativePlatform && Cap.isNativePlatform());
   const P = isNative ? Cap.Plugins : {};
+  const Review = isNative && Cap.getPlatform() === 'ios' && Cap.registerPlugin ? Cap.registerPlugin('Review') : null;
   window.Native = {
     isNative,
     platform: isNative ? Cap.getPlatform() : 'web',
     haptic(style) {
       if (P.Haptics) P.Haptics.impact({ style: String(style || 'light').toUpperCase() }).catch(() => {});
+    },
+    /* The App Store rating prompt (ReviewPlugin in ios/App/App/CapacitorView.swift). iOS limits it to
+       three times a year and decides whether to show it; on top of that we ask at most once every
+       30 days. Call it after a happy moment, never mid-game or after a death. */
+    askForRating() {
+      if (!Review) return;
+      const KEY = 'kmk-asked-rating', last = +localStorage.getItem(KEY) || 0;
+      if (Date.now() - last < 30 * 864e5) return;
+      localStorage.setItem(KEY, String(Date.now()));
+      Review.request().catch(() => {});
     },
   };
   if (P.StatusBar) P.StatusBar.setStyle({ style: 'DARK' }).catch(() => {});
